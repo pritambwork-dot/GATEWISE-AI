@@ -215,12 +215,12 @@ export async function extractFaceDescriptorFromDataUrl(
       .withFaceLandmarks()
       .withFaceDescriptor();
 
-    // Fast fallback detector: TinyFaceDetector for steeper angles or lower lighting
+    // Fast fallback detector: TinyFaceDetector for steeper angles, distance, or lower lighting
     if (!detection) {
       detection = await faceapi
         .detectSingleFace(
           workCanvas,
-          new faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.3 }),
+          new faceapi.TinyFaceDetectorOptions({ inputSize: 512, scoreThreshold: 0.22 }),
         )
         .withFaceLandmarks()
         .withFaceDescriptor();

@@ -228,6 +228,7 @@ export const GuardWebApp: React.FC<GuardWebAppProps> = ({ embedded = false, onEv
 
   const [verificationStage, setVerificationStage] = useState<VerificationStage>('idle');
   const [verifyingStep, setVerifyingStep] = useState<number>(0);
+  const [scanningFace, setScanningFace] = useState<boolean>(false);
   const [scanningPlate, setScanningPlate] = useState<boolean>(false);
   const [currentResult, setCurrentResult] = useState<VerificationResult | null>(null);
   const [cameraActive, setCameraActive] = useState<boolean>(false);
@@ -634,13 +635,18 @@ export const GuardWebApp: React.FC<GuardWebAppProps> = ({ embedded = false, onEv
     if (options?.overrideCapture) {
       captured = options.overrideCapture;
     } else if (options?.fromViewfinder === 'face') {
-      const liveCap = await captureFromLiveVideo();
-      if (!liveCap.ok) {
-        setCameraError(liveCap.error || 'Failed to capture live face frame.');
-        setLiveSyncToast(liveCap.error || 'Failed to capture live face frame.');
-        return;
+      setScanningFace(true);
+      try {
+        const liveCap = await captureFromLiveVideo();
+        if (!liveCap.ok) {
+          setCameraError(liveCap.error || 'Failed to capture live face frame.');
+          setLiveSyncToast(liveCap.error || 'Failed to capture live face frame.');
+          return;
+        }
+        captured = { dataUrl: liveCap.dataUrl, embedding: liveCap.embedding };
+      } finally {
+        setScanningFace(false);
       }
-      captured = { dataUrl: liveCap.dataUrl, embedding: liveCap.embedding };
     }
 
     let plateFromAnpr: string | undefined;
@@ -1912,7 +1918,13 @@ export const GuardWebApp: React.FC<GuardWebAppProps> = ({ embedded = false, onEv
                 <div className="w-12 h-12 rounded-full border-2 border-[#2F5BFF] bg-white" />
               </button>
               <span className="text-[10px] text-white/70">
-                {lang === 'en' ? 'Tap Shutter to Capture & Compare Biometrics' : 'कैप्चर करने के लिए दबाएँ'}
+                {scanningFace
+                  ? lang === 'en'
+                    ? 'Scanning Face (AI)...'
+                    : 'चेहरा स्कैन हो रहा है...'
+                  : lang === 'en'
+                  ? 'Tap Shutter to Capture & Compare Biometrics'
+                  : 'कैप्चर करने के लिए दबाएँ'}
               </span>
 
               <label className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white text-[11px] font-semibold cursor-pointer">
