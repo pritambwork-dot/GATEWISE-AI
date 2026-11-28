@@ -24,6 +24,8 @@ export default function VisitorManagementPage() {
   const [purpose, setPurpose] = useState('');
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const [faceEmbedding, setFaceEmbedding] = useState<number[] | undefined>(undefined);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  const [photoLoading, setPhotoLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -52,14 +54,35 @@ export default function VisitorManagementPage() {
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const ext = await extractFaceDescriptorFromFile(file);
-    if (ext.dataUrl) setPhotoPreview(ext.dataUrl);
-    if (ext.ok && ext.embedding) setFaceEmbedding(ext.embedding);
+    setPhotoError(null);
+    setPhotoLoading(true);
+    try {
+      const ext = await extractFaceDescriptorFromFile(file);
+      if (!ext.ok || !ext.dataUrl || !ext.embedding) {
+        setPhotoPreview(null);
+        setFaceEmbedding(undefined);
+        setPhotoError(ext.error || 'Failed to validate visitor photograph. Please upload a clear facial photo.');
+        return;
+      }
+      setPhotoPreview(ext.dataUrl);
+      setFaceEmbedding(ext.embedding);
+    } catch (err: any) {
+      setPhotoPreview(null);
+      setFaceEmbedding(undefined);
+      setPhotoError(err?.message || 'Photograph processing failed.');
+    } finally {
+      setPhotoLoading(false);
+    }
   };
 
   const handleRegisterVisitor = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!fullName.trim()) return;
+    if (!photoPreview || !faceEmbedding) {
+      setPhotoError('A valid visitor photograph is required before registration can proceed.');
+      return;
+    }
+    setPhotoError(null);
     setSubmitting(true);
     try {
       await liveSync.addPerson({
@@ -73,12 +96,12 @@ export default function VisitorManagementPage() {
         created_by_id: 'ADMIN',
         created_by_name: 'Administrator',
         valid_from: new Date().toISOString(),
-        photo_url: photoPreview || undefined,
+        photo_url: photoPreview,
         face_embedding: faceEmbedding,
         authorized_gates: ['GATE-01', 'GATE-02'],
         valid_until: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
       });
-      setNotice(`Visitor "${fullName.trim()}" registered and synced to central database.`);
+      setNotice(`Visitor "${fullName.trim()}" registered with photograph and synced to central database.`);
       setModalOpen(false);
       setFullName('');
       setPhone('');
@@ -86,8 +109,9 @@ export default function VisitorManagementPage() {
       setPurpose('');
       setPhotoPreview(null);
       setFaceEmbedding(undefined);
+      setPhotoError(null);
     } catch (err: any) {
-      setNotice(err?.message || 'Failed to register visitor.');
+      setPhotoError(err?.message || 'Failed to upload photograph and register visitor. Please retry.');
     } finally {
       setSubmitting(false);
     }
@@ -250,13 +274,25 @@ export default function VisitorManagementPage() {
             </div>
 
             <div>
-              <label className="font-semibold text-slate-700 block mb-1">Visitor Photograph (Optional)</label>
+              <label className="font-semibold text-slate-700 block mb-1">Visitor Photograph *</label>
               <input
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
                 onChange={handlePhotoUpload}
                 className="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:bg-[#EEF2FF] file:text-[#2F5BFF] file:font-semibold"
               />
+              {photoLoading && (
+                <p className="mt-1.5 text-[11px] text-[#2F5BFF] font-medium">Validating facial photograph...</p>
+              )}
+              {photoPreview && !photoError && (
+                <div className="mt-2 flex items-center gap-2">
+                  <img src={photoPreview} alt="Visitor preview" className="w-12 h-12 rounded-lg object-cover border border-slate-200" />
+                  <span className="text-[11px] text-[#2F5BFF] font-semibold">Photograph ready for upload</span>
+                </div>
+              )}
+              {photoError && (
+                <p className="mt-1.5 text-[11px] text-rose-600 font-semibold">{photoError}</p>
+              )}
             </div>
 
             <div className="flex justify-end gap-2 pt-2">
@@ -269,10 +305,10 @@ export default function VisitorManagementPage() {
               </button>
               <button
                 type="submit"
-                disabled={submitting || !fullName.trim()}
+                disabled={submitting || photoLoading || !fullName.trim() || !photoPreview || !faceEmbedding}
                 className="px-5 py-2 rounded-full font-semibold bg-[#2F5BFF] text-white disabled:opacity-50 cursor-pointer"
               >
-                {submitting ? 'Registering...' : 'Register Visitor'}
+                {submitting ? 'Uploading & Registering...' : 'Register Visitor'}
               </button>
             </div>
           </form>

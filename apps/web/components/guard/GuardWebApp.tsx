@@ -264,9 +264,26 @@ export const GuardWebApp: React.FC<GuardWebAppProps> = ({ embedded = false, onEv
   const [visitors, setVisitors] = useState<VisitorPass[]>([]);
   const [requests, setRequests] = useState<RegistrationRequest[]>([]);
 
+  const syncVisitorsFromLive = () => {
+    const liveVisitors = liveSync
+      .getPersons()
+      .filter((p) => ['Visitor', 'Contractor', 'Delivery', 'Temporary Staff'].includes(p.category))
+      .map((p) => ({
+        id: p.id,
+        visitor_name: p.full_name,
+        purpose: p.registration_notes || p.category,
+        host_name: p.department || 'Campus Security',
+        valid_until: p.valid_until || new Date().toISOString(),
+        status: p.account_status === 'SUSPENDED' || p.account_status === 'EXPIRED' ? 'EXPIRED' : 'ACTIVE',
+        photo_url: p.photo_url,
+      })) as any;
+    setVisitors(liveVisitors);
+  };
+
   useEffect(() => {
     setEvents(liveSync.getEvents());
     setRequests(liveSync.getRegistrationRequests());
+    syncVisitorsFromLive();
   }, []);
   const [liveSyncToast, setLiveSyncToast] = useState<string | null>(null);
   const [signOutModalOpen, setSignOutModalOpen] = useState(false);
@@ -296,6 +313,7 @@ export const GuardWebApp: React.FC<GuardWebAppProps> = ({ embedded = false, onEv
       setGuardPermissions(liveSync.getGuardPermissions(activeOfficer.id));
       setEvents(liveSync.getEvents());
       setRequests(liveSync.getRegistrationRequests());
+      syncVisitorsFromLive();
     });
 
     const unsubscribe = liveSync.subscribe((msg) => {
@@ -1665,10 +1683,18 @@ export const GuardWebApp: React.FC<GuardWebAppProps> = ({ embedded = false, onEv
                     false ? 'bg-white/[0.04] border-white/10' : 'bg-white border-black/5 shadow-xs'
                   }`}
                 >
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-bold text-sm">{v.visitor_name}</span>
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      {(v as any).photo_url && (
+                        <img
+                          src={(v as any).photo_url}
+                          alt={v.visitor_name}
+                          className="w-11 h-11 rounded-xl object-cover border border-black/10 shrink-0"
+                        />
+                      )}
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="font-bold text-sm">{v.visitor_name}</span>
                         <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#2F5BFF]/10 text-[#2F5BFF] border border-[#2F5BFF]/20">
                           {v.pass_code}
                         </span>
@@ -1676,6 +1702,7 @@ export const GuardWebApp: React.FC<GuardWebAppProps> = ({ embedded = false, onEv
                       <p className={`text-xs mt-0.5 ${false ? 'text-white/60' : 'text-black/50'}`}>
                         {lang === 'en' ? 'Host' : 'मेजबान'}: {v.host_name}
                       </p>
+                    </div>
                     </div>
 
                     <span

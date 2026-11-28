@@ -743,6 +743,10 @@ class LiveSyncService {
       'ADMIN',
     );
 
+    if (res.enrollment_error) {
+      throw new Error(res.enrollment_error);
+    }
+
     const mapped = mapDbPerson(res.person);
     await this.refreshAdminState();
     this.notifyListeners({
