@@ -12,15 +12,20 @@ import {
   Sparkles,
   UserCheck,
   Calendar,
+  Building2,
+  Phone,
+  Mail,
+  BadgeCheck,
 } from 'lucide-react';
 import { liveSync } from '@/lib/services/live-sync';
 import { useLanguage } from '@/lib/contexts/language-context';
-import { VerificationEvent } from '@/types';
+import { VerificationEvent, RegisteredPerson } from '@/types';
 
 export default function GatesPage() {
   const { language } = useLanguage();
   const isHi = language === 'hi';
   const [events, setEvents] = useState<VerificationEvent[]>(() => liveSync.getEvents());
+  const [persons, setPersons] = useState<RegisteredPerson[]>(() => liveSync.getPersons());
   const [searchQuery, setSearchQuery] = useState('');
   const [gateFilter, setGateFilter] = useState<string>('ALL');
   const [dateFilter, setDateFilter] = useState<'ALL' | 'TODAY' | '7D'>('ALL');
@@ -29,8 +34,10 @@ export default function GatesPage() {
 
   useEffect(() => {
     setEvents([...liveSync.getEvents()]);
+    setPersons([...liveSync.getPersons()]);
     const unsub = liveSync.subscribe(() => {
       setEvents([...liveSync.getEvents()]);
+      setPersons([...liveSync.getPersons()]);
     });
     liveSync.refreshAdminState().catch(() => {});
     return () => unsub();
@@ -41,10 +48,31 @@ export default function GatesPage() {
     try {
       await liveSync.refreshAdminState();
       setEvents([...liveSync.getEvents()]);
+      setPersons([...liveSync.getPersons()]);
     } finally {
       setRefreshing(false);
     }
   };
+
+  const findPerson = useMemo(() => {
+    const byId = new Map<string, RegisteredPerson>();
+    const byCode = new Map<string, RegisteredPerson>();
+    const byName = new Map<string, RegisteredPerson>();
+    persons.forEach((p) => {
+      if (p.id) byId.set(p.id, p);
+      if (p.person_code) byCode.set(p.person_code.toUpperCase(), p);
+      if (p.full_name) byName.set(p.full_name.trim().toLowerCase(), p);
+    });
+    return (ev: VerificationEvent | null): RegisteredPerson | undefined => {
+      if (!ev) return undefined;
+      if (ev.person_id && byId.has(ev.person_id)) return byId.get(ev.person_id);
+      if (ev.person_id && byCode.has(ev.person_id.toUpperCase())) return byCode.get(ev.person_id.toUpperCase());
+      if (ev.person_name && byName.has(ev.person_name.trim().toLowerCase())) {
+        return byName.get(ev.person_name.trim().toLowerCase());
+      }
+      return undefined;
+    };
+  }, [persons]);
 
   // Only show successful face verifications (never record failed attempts as Verified)
   const verifiedFaceEvents = useMemo(() => {
@@ -342,6 +370,8 @@ export default function GatesPage() {
             ) : (
               filteredEvents.map((ev) => {
                 const isSelected = selectedEvent?.id === ev.id;
+                const matched = findPerson(ev);
+                const photoUrl = matched?.photo_url || matched?.photos?.[0]?.url;
                 const initials = (ev.person_name || 'S')
                   .split(' ')
                   .slice(0, 2)
@@ -361,18 +391,26 @@ export default function GatesPage() {
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <span
-                        className={`w-10 h-10 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
-                          isSelected
-                            ? 'bg-white/20 text-white'
-                            : 'bg-[#6750E8]/25 text-[#B4A9FF]'
-                        }`}
-                      >
-                        {initials}
-                      </span>
+                      {photoUrl ? (
+                        <img
+                          src={photoUrl}
+                          alt={ev.person_name || 'Person'}
+                          className="w-10 h-10 rounded-full object-cover shrink-0 ring-2 ring-white/25 bg-[#191A2E]"
+                        />
+                      ) : (
+                        <span
+                          className={`w-10 h-10 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
+                            isSelected
+                              ? 'bg-white/20 text-white'
+                              : 'bg-[#6750E8]/25 text-[#B4A9FF]'
+                          }`}
+                        >
+                          {initials}
+                        </span>
+                      )}
                       <div className="min-w-0">
                         <div className="text-xs sm:text-sm font-bold truncate">
-                          {ev.person_name || 'Verified Subject'}
+                          {ev.person_name || matched?.full_name || 'Verified Subject'}
                         </div>
                         <div
                           className={`text-[11px] font-mono truncate ${
@@ -399,7 +437,7 @@ export default function GatesPage() {
                           isSelected ? 'text-white/80' : 'text-slate-400'
                         }`}
                       >
-                        {ev.person_id ? ev.person_id.slice(0, 8).toUpperCase() : '—'}
+                        {matched?.person_code || ev.person_id || '—'}
                       </span>
                     </div>
                   </motion.button>
@@ -412,38 +450,111 @@ export default function GatesPage() {
         {/* Right Panel: Selected Verification Detail Card */}
         <div className="lg:col-span-7 bg-gradient-to-br from-[#6750E8] via-[#7A63EE] to-[#5641D6] rounded-[22px] p-6 sm:p-8 text-white flex flex-col justify-between min-h-[380px] shadow-[0_18px_40px_rgba(103,80,232,0.32)]">
           <AnimatePresence mode="wait">
-            {selectedEvent ? (
+            {selectedEvent ? (() => {
+              const selectedPerson = findPerson(selectedEvent);
+              const selectedPhotoUrl =
+                selectedPerson?.photo_url || selectedPerson?.photos?.[0]?.url;
+
+              return (
               <motion.div
                 key={selectedEvent.id}
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.18 }}
-                className="flex flex-col justify-between h-full gap-6"
+                className="flex flex-col justify-between h-full gap-5"
               >
-                {/* Top Identity Header */}
+                {/* Top Identity Header with Person Photo */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="flex items-center gap-4">
-                    <div className="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center text-lg font-extrabold text-white shrink-0">
-                      {(selectedEvent.person_name || 'V').charAt(0).toUpperCase()}
-                    </div>
+                    {selectedPhotoUrl ? (
+                      <img
+                        src={selectedPhotoUrl}
+                        alt={selectedEvent.person_name || 'Verified Person'}
+                        className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover shrink-0 ring-2 ring-white/40 shadow-lg bg-[#191A2E]"
+                      />
+                    ) : (
+                      <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center text-2xl font-extrabold text-white shrink-0 ring-2 ring-white/25">
+                        {(selectedEvent.person_name || 'V').charAt(0).toUpperCase()}
+                      </div>
+                    )}
                     <div>
-                      <div className="text-[11px] uppercase tracking-wider text-white/75 font-semibold">
-                        {isHi ? 'फेस सत्यापन विवरण' : 'Face Verification Details'}
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-[11px] uppercase tracking-wider text-white/75 font-semibold">
+                          {isHi ? 'फेस सत्यापन विवरण' : 'Face Verification Details'}
+                        </span>
+                        {selectedPerson?.category && (
+                          <span className="px-2 py-0.5 rounded-full bg-white/20 text-[10px] font-bold uppercase tracking-wide">
+                            {selectedPerson.category}
+                          </span>
+                        )}
                       </div>
                       <h3 className="text-xl sm:text-2xl font-extrabold tracking-tight mt-0.5">
-                        {selectedEvent.person_name || 'Verified Subject'}
+                        {selectedEvent.person_name || selectedPerson?.full_name || 'Verified Subject'}
                       </h3>
-                      <div className="text-xs font-mono text-white/80 mt-0.5">
-                        ID: {selectedEvent.person_id ? selectedEvent.person_id.slice(0, 12).toUpperCase() : '—'}
+                      <div className="text-xs font-mono text-white/85 mt-0.5">
+                        ID: {selectedPerson?.person_code || selectedEvent.person_id || '—'}
                       </div>
                     </div>
                   </div>
 
-                  <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white text-[#6750E8] text-xs font-extrabold self-start sm:self-center shadow-sm">
+                  <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white text-[#6750E8] text-xs font-extrabold self-start sm:self-center shadow-sm shrink-0">
                     <CheckCircle2 className="w-4 h-4" />
                     {isHi ? 'सत्यापित प्रवेश' : 'Verified'}
                   </span>
+                </div>
+
+                {/* Person Information Strip */}
+                <div className="bg-white/12 backdrop-blur-md rounded-2xl p-4 border border-white/15 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                  <div className="flex items-start gap-2.5 min-w-0">
+                    <Building2 className="w-4 h-4 text-white/75 shrink-0 mt-0.5" />
+                    <div className="min-w-0">
+                      <div className="text-[10px] uppercase tracking-wider text-white/70 font-semibold">
+                        {isHi ? 'विभाग / पद' : 'Department & Role'}
+                      </div>
+                      <div className="font-bold truncate mt-0.5">
+                        {selectedPerson?.department || selectedPerson?.category || 'IIM Sambalpur'}
+                      </div>
+                      {selectedPerson?.designation && (
+                        <div className="text-[11px] text-white/75 truncate">
+                          {selectedPerson.designation}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-2.5 min-w-0">
+                    {selectedPerson?.phone ? (
+                      <Phone className="w-4 h-4 text-white/75 shrink-0 mt-0.5" />
+                    ) : (
+                      <Mail className="w-4 h-4 text-white/75 shrink-0 mt-0.5" />
+                    )}
+                    <div className="min-w-0">
+                      <div className="text-[10px] uppercase tracking-wider text-white/70 font-semibold">
+                        {isHi ? 'संपर्क' : 'Contact'}
+                      </div>
+                      <div className="font-bold truncate mt-0.5">
+                        {selectedPerson?.phone || selectedPerson?.email || '—'}
+                      </div>
+                      {selectedPerson?.phone && selectedPerson?.email && (
+                        <div className="text-[11px] text-white/75 truncate">
+                          {selectedPerson.email}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-2.5 min-w-0">
+                    <BadgeCheck className="w-4 h-4 text-white/75 shrink-0 mt-0.5" />
+                    <div className="min-w-0">
+                      <div className="text-[10px] uppercase tracking-wider text-white/70 font-semibold">
+                        {isHi ? 'प्रवेश स्थिति' : 'Access Status'}
+                      </div>
+                      <div className="font-bold truncate mt-0.5">
+                        {selectedPerson?.access_status || selectedPerson?.account_status || 'AUTHORIZED'}
+                      </div>
+                    </div>
+                  </div>
                 </div>
 
                 {/* Middle Glass Metric Cards */}
@@ -502,7 +613,8 @@ export default function GatesPage() {
                   </span>
                 </div>
               </motion.div>
-            ) : (
+              );
+            })() : (
               <div className="flex-1 flex flex-col items-center justify-center text-center py-12 text-white/80">
                 <DoorClosed className="w-10 h-10 mb-3 opacity-70" />
                 <div className="text-sm font-bold">
