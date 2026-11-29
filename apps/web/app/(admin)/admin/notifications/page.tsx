@@ -48,21 +48,21 @@ export default function NotificationsPage() {
             placeholder="Search notifications"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:border-[#2F5BFF]"
+            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:border-[#6750E8]"
           />
         </div>
-        <select className="px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-700 focus:outline-hidden focus:border-[#2F5BFF]">
+        <select className="px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-700 focus:outline-hidden focus:border-[#6750E8]">
           <option value="">Category</option>
           <option value="Security">Security</option>
           <option value="System">System</option>
         </select>
-        <select className="px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-700 focus:outline-hidden focus:border-[#2F5BFF]">
+        <select className="px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-700 focus:outline-hidden focus:border-[#6750E8]">
           <option value="">Severity</option>
           <option value="High">High</option>
           <option value="Medium">Medium</option>
           <option value="Low">Low</option>
         </select>
-        <select className="px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-700 focus:outline-hidden focus:border-[#2F5BFF]">
+        <select className="px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-700 focus:outline-hidden focus:border-[#6750E8]">
           <option value="">Read status</option>
           <option value="Unread">Unread</option>
           <option value="Read">Read</option>
@@ -70,7 +70,7 @@ export default function NotificationsPage() {
       </div>
 
       {/* Table Container */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+      <div className="bg-white rounded-2xl border border-[#ECEAF6] shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
@@ -88,7 +88,7 @@ export default function NotificationsPage() {
               <tr>
                 <td colSpan={7} className="py-20 text-center">
                   <div className="flex flex-col items-center justify-center">
-                    <div className="w-12 h-12 rounded-2xl bg-[#EBF0FF] text-[#2F5BFF] flex items-center justify-center mb-3">
+                    <div className="w-12 h-12 rounded-2xl bg-[#F1EEFE] text-[#6750E8] flex items-center justify-center mb-3">
                       <Bell className="w-6 h-6" />
                     </div>
                     <h3 className="text-base font-bold text-slate-900 mb-1">No notifications</h3>

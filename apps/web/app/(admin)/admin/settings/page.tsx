@@ -43,7 +43,7 @@ function AdminSettingsContent() {
           onClick={() => setActiveMainTab('settings')}
           className={`px-4 py-1.5 rounded-full transition-colors ${
             activeMainTab === 'settings'
-              ? 'bg-[#2F5BFF] text-white shadow-xs font-semibold'
+              ? 'bg-[#6750E8] text-white shadow-xs font-semibold'
               : 'hover:text-slate-900 text-slate-600'
           }`}
         >
@@ -53,7 +53,7 @@ function AdminSettingsContent() {
           onClick={() => setActiveMainTab('states')}
           className={`px-4 py-1.5 rounded-full transition-colors ${
             activeMainTab === 'states'
-              ? 'bg-[#2F5BFF] text-white shadow-xs font-semibold'
+              ? 'bg-[#6750E8] text-white shadow-xs font-semibold'
               : 'hover:text-slate-900 text-slate-600'
           }`}
         >
@@ -63,7 +63,7 @@ function AdminSettingsContent() {
           onClick={() => setActiveMainTab('help')}
           className={`px-4 py-1.5 rounded-full transition-colors ${
             activeMainTab === 'help'
-              ? 'bg-[#2F5BFF] text-white shadow-xs font-semibold'
+              ? 'bg-[#6750E8] text-white shadow-xs font-semibold'
               : 'hover:text-slate-900 text-slate-600'
           }`}
         >
@@ -79,7 +79,7 @@ function AdminSettingsContent() {
               <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
                 Settings
               </h1>
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#EBF0FF] text-[#2F5BFF]">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#F1EEFE] text-[#6750E8]">
                 Confirmed core capability
               </span>
             </div>
@@ -104,7 +104,7 @@ function AdminSettingsContent() {
                   onClick={() => setSubTab(tab)}
                   className={`px-4 py-1.5 rounded-full transition-colors ${
                     subTab === tab
-                      ? 'bg-[#2F5BFF] text-white shadow-xs font-semibold'
+                      ? 'bg-[#6750E8] text-white shadow-xs font-semibold'
                       : 'hover:text-slate-900 text-slate-600'
                   }`}
                 >
@@ -116,31 +116,31 @@ function AdminSettingsContent() {
 
           {/* 5 Section Cards (Page 29) */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-3">
+            <div className="bg-white rounded-2xl p-6 border border-[#ECEAF6] shadow-xs space-y-3">
               <h3 className="text-sm font-bold text-slate-900">Institution details</h3>
               <p className="text-xs text-slate-500">Name, address and identifiers.</p>
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#EBF0FF] text-[#2F5BFF]">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#F1EEFE] text-[#6750E8]">
                 Confirmed core capability
               </span>
             </div>
 
-            <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-3">
+            <div className="bg-white rounded-2xl p-6 border border-[#ECEAF6] shadow-xs space-y-3">
               <h3 className="text-sm font-bold text-slate-900">Departments</h3>
               <p className="text-xs text-slate-500">Departments used across registration.</p>
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#EBF0FF] text-[#2F5BFF]">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#F1EEFE] text-[#6750E8]">
                 Confirmed core capability
               </span>
             </div>
 
-            <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-3">
+            <div className="bg-white rounded-2xl p-6 border border-[#ECEAF6] shadow-xs space-y-3">
               <h3 className="text-sm font-bold text-slate-900">Registration categories</h3>
               <p className="text-xs text-slate-500">Student, faculty, worker, visiting person, vehicle.</p>
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#EBF0FF] text-[#2F5BFF]">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#F1EEFE] text-[#6750E8]">
                 Confirmed core capability
               </span>
             </div>
 
-            <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-3">
+            <div className="bg-white rounded-2xl p-6 border border-[#ECEAF6] shadow-xs space-y-3">
               <h3 className="text-sm font-bold text-slate-900">Access groups</h3>
               <p className="text-xs text-slate-500">Reusable access rules.</p>
               <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#FFF4E5] text-[#B45309]">
@@ -148,7 +148,7 @@ function AdminSettingsContent() {
               </span>
             </div>
 
-            <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-3">
+            <div className="bg-white rounded-2xl p-6 border border-[#ECEAF6] shadow-xs space-y-3">
               <h3 className="text-sm font-bold text-slate-900">Gate configuration</h3>
               <p className="text-xs text-slate-500">Checkpoints and assignments.</p>
               <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#E6F8F6] text-[#0F766E]">
@@ -167,7 +167,7 @@ function AdminSettingsContent() {
               <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
                 System states & dialogs
               </h1>
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#EBF0FF] text-[#2F5BFF]">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#F1EEFE] text-[#6750E8]">
                 Confirmed core capability
               </span>
             </div>
@@ -179,7 +179,7 @@ function AdminSettingsContent() {
           {/* 6 State Cards (Page 30) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {/* 1. Loading */}
-            <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-4">
+            <div className="bg-white rounded-2xl p-6 border border-[#ECEAF6] shadow-xs space-y-4">
               <h3 className="text-sm font-bold text-slate-900">Loading</h3>
               <div className="space-y-2.5 animate-pulse">
                 <div className="h-4 bg-slate-200 rounded-md w-3/4" />
@@ -191,7 +191,7 @@ function AdminSettingsContent() {
             </div>
 
             {/* 2. Zero state */}
-            <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-2">
+            <div className="bg-white rounded-2xl p-6 border border-[#ECEAF6] shadow-xs space-y-2">
               <h3 className="text-sm font-bold text-slate-900">Zero state</h3>
               <div className="text-3xl font-bold text-slate-900">0</div>
               <p className="text-xs text-slate-500">
@@ -200,7 +200,7 @@ function AdminSettingsContent() {
             </div>
 
             {/* 3. Error state */}
-            <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-4">
+            <div className="bg-white rounded-2xl p-6 border border-[#ECEAF6] shadow-xs space-y-4">
               <h3 className="text-sm font-bold text-rose-600">Error state</h3>
               <p className="text-xs text-slate-600">
                 The request failed. Nothing is shown as zero.
@@ -211,7 +211,7 @@ function AdminSettingsContent() {
             </div>
 
             {/* 4. Not configured */}
-            <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-4">
+            <div className="bg-white rounded-2xl p-6 border border-[#ECEAF6] shadow-xs space-y-4">
               <h3 className="text-sm font-bold text-amber-700">Not configured</h3>
               <p className="text-xs text-slate-600">
                 The endpoint or integration does not exist yet. The feature is not shown as working.
@@ -230,7 +230,7 @@ function AdminSettingsContent() {
             </div>
 
             {/* 6. Session expired */}
-            <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-3">
+            <div className="bg-white rounded-2xl p-6 border border-[#ECEAF6] shadow-xs space-y-3">
               <h3 className="text-sm font-bold text-slate-900">Session expired</h3>
               <p className="text-xs text-slate-600 leading-relaxed">
                 For your security you were signed out. Sign in again to continue.
@@ -244,7 +244,7 @@ function AdminSettingsContent() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
               {/* Dialog 1: Replace approved photograph? */}
-              <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm space-y-4 flex flex-col justify-between">
+              <div className="bg-white rounded-2xl p-6 border border-[#ECEAF6] shadow-sm space-y-4 flex flex-col justify-between">
                 <div>
                   <h3 className="text-sm font-bold text-slate-900 mb-2">Replace approved photograph?</h3>
                   <p className="text-xs text-slate-500 leading-relaxed">
@@ -252,7 +252,7 @@ function AdminSettingsContent() {
                   </p>
                 </div>
                 <div className="space-y-2 pt-2">
-                  <button className="w-full py-2 rounded-full text-xs font-semibold bg-[#2F5BFF] text-white hover:bg-[#254EDB] transition-colors shadow-xs">
+                  <button className="w-full py-2 rounded-full text-xs font-semibold bg-[#6750E8] text-white hover:bg-[#5641D6] transition-colors shadow-xs">
                     Replace photograph
                   </button>
                   <button className="w-full py-2 rounded-full text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors shadow-xs">
@@ -262,7 +262,7 @@ function AdminSettingsContent() {
               </div>
 
               {/* Dialog 2: Suspend this account? */}
-              <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm space-y-4 flex flex-col justify-between">
+              <div className="bg-white rounded-2xl p-6 border border-[#ECEAF6] shadow-sm space-y-4 flex flex-col justify-between">
                 <div>
                   <h3 className="text-sm font-bold text-slate-900 mb-2">Suspend this account?</h3>
                   <p className="text-xs text-slate-500 leading-relaxed">
@@ -280,7 +280,7 @@ function AdminSettingsContent() {
               </div>
 
               {/* Dialog 3: Change administrator role? */}
-              <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm space-y-4 flex flex-col justify-between">
+              <div className="bg-white rounded-2xl p-6 border border-[#ECEAF6] shadow-sm space-y-4 flex flex-col justify-between">
                 <div>
                   <h3 className="text-sm font-bold text-slate-900 mb-2">Change administrator role?</h3>
                   <p className="text-xs text-slate-500 leading-relaxed">
@@ -288,7 +288,7 @@ function AdminSettingsContent() {
                   </p>
                 </div>
                 <div className="space-y-2 pt-2">
-                  <button className="w-full py-2 rounded-full text-xs font-semibold bg-[#2F5BFF] text-white hover:bg-[#254EDB] transition-colors shadow-xs">
+                  <button className="w-full py-2 rounded-full text-xs font-semibold bg-[#6750E8] text-white hover:bg-[#5641D6] transition-colors shadow-xs">
                     Change role
                   </button>
                   <button className="w-full py-2 rounded-full text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors shadow-xs">
@@ -298,7 +298,7 @@ function AdminSettingsContent() {
               </div>
 
               {/* Dialog 4: Sign out? */}
-              <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm space-y-4 flex flex-col justify-between">
+              <div className="bg-white rounded-2xl p-6 border border-[#ECEAF6] shadow-sm space-y-4 flex flex-col justify-between">
                 <div>
                   <h3 className="text-sm font-bold text-slate-900 mb-2">Sign out?</h3>
                   <p className="text-xs text-slate-500 leading-relaxed">
@@ -327,7 +327,7 @@ function AdminSettingsContent() {
               <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
                 Help & support
               </h1>
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#EBF0FF] text-[#2F5BFF]">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#F1EEFE] text-[#6750E8]">
                 Confirmed core capability
               </span>
             </div>
@@ -337,8 +337,8 @@ function AdminSettingsContent() {
           </div>
 
           {/* Blue Banner (Page 31) */}
-          <div className="bg-[#EBF0FF] border border-[#D0DEFF] text-[#1E3A8A] rounded-2xl p-4 text-xs flex items-center gap-3 shadow-2xs">
-            <Hexagon className="w-4 h-4 text-[#2F5BFF] shrink-0" />
+          <div className="bg-[#F1EEFE] border border-[#D0DEFF] text-[#1E3A8A] rounded-2xl p-4 text-xs flex items-center gap-3 shadow-2xs">
+            <Hexagon className="w-4 h-4 text-[#6750E8] shrink-0" />
             <p className="leading-relaxed">
               Support details come only from real institutional channels. None are configured yet.
             </p>
@@ -346,27 +346,27 @@ function AdminSettingsContent() {
 
           {/* 5 Cards (Page 31) */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-3">
+            <div className="bg-white rounded-2xl p-6 border border-[#ECEAF6] shadow-xs space-y-3">
               <h3 className="text-sm font-bold text-slate-900">Help centre</h3>
               <p className="text-xs text-slate-500">
                 How to verify a visitor, read a result and fix a camera problem.
               </p>
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#EBF0FF] text-[#2F5BFF]">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#F1EEFE] text-[#6750E8]">
                 Confirmed core capability
               </span>
             </div>
 
-            <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-3">
+            <div className="bg-white rounded-2xl p-6 border border-[#ECEAF6] shadow-xs space-y-3">
               <h3 className="text-sm font-bold text-slate-900">Administrative guidance</h3>
               <p className="text-xs text-slate-500">
                 Registering people, approving photographs and reviewing events.
               </p>
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#EBF0FF] text-[#2F5BFF]">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#F1EEFE] text-[#6750E8]">
                 Confirmed core capability
               </span>
             </div>
 
-            <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-3">
+            <div className="bg-white rounded-2xl p-6 border border-[#ECEAF6] shadow-xs space-y-3">
               <h3 className="text-sm font-bold text-slate-900">Documentation links</h3>
               <p className="text-xs text-slate-500">
                 Appear where your institution provides them.
@@ -376,7 +376,7 @@ function AdminSettingsContent() {
               </span>
             </div>
 
-            <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-3">
+            <div className="bg-white rounded-2xl p-6 border border-[#ECEAF6] shadow-xs space-y-3">
               <h3 className="text-sm font-bold text-slate-900">Support information</h3>
               <p className="text-xs text-slate-500">[real support channel]</p>
               <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#FFF4E5] text-[#B45309]">
@@ -384,7 +384,7 @@ function AdminSettingsContent() {
               </span>
             </div>
 
-            <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-3">
+            <div className="bg-white rounded-2xl p-6 border border-[#ECEAF6] shadow-xs space-y-3">
               <h3 className="text-sm font-bold text-slate-900">System warnings</h3>
               <p className="text-xs text-slate-500">Shown when a service reports a problem.</p>
               <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#FFF4E5] text-[#B45309]">

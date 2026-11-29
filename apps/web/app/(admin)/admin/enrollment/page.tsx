@@ -216,7 +216,7 @@ function EnrollmentContent() {
           onClick={() => setActiveTab('new')}
           className={`px-4 py-1.5 rounded-full transition-colors ${
             activeTab === 'new'
-              ? 'bg-[#2F5BFF] text-white shadow-xs font-semibold'
+              ? 'bg-[#6750E8] text-white shadow-xs font-semibold'
               : 'hover:text-slate-900 text-slate-600'
           }`}
         >
@@ -226,7 +226,7 @@ function EnrollmentContent() {
           onClick={() => setActiveTab('bulk')}
           className={`px-4 py-1.5 rounded-full transition-colors ${
             activeTab === 'bulk'
-              ? 'bg-[#2F5BFF] text-white shadow-xs font-semibold'
+              ? 'bg-[#6750E8] text-white shadow-xs font-semibold'
               : 'hover:text-slate-900 text-slate-600'
           }`}
         >
@@ -236,7 +236,7 @@ function EnrollmentContent() {
           onClick={() => setActiveTab('approvals')}
           className={`px-4 py-1.5 rounded-full transition-colors ${
             activeTab === 'approvals'
-              ? 'bg-[#2F5BFF] text-white shadow-xs font-semibold'
+              ? 'bg-[#6750E8] text-white shadow-xs font-semibold'
               : 'hover:text-slate-900 text-slate-600'
           }`}
         >
@@ -246,7 +246,7 @@ function EnrollmentContent() {
           onClick={() => setActiveTab('model')}
           className={`px-4 py-1.5 rounded-full transition-colors ${
             activeTab === 'model'
-              ? 'bg-[#2F5BFF] text-white shadow-xs font-semibold'
+              ? 'bg-[#6750E8] text-white shadow-xs font-semibold'
               : 'hover:text-slate-900 text-slate-600'
           }`}
         >
@@ -263,7 +263,7 @@ function EnrollmentContent() {
                 <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
                   New registration
                 </h1>
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#EBF0FF] text-[#2F5BFF]">
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#F1EEFE] text-[#6750E8]">
                   Confirmed core capability
                 </span>
               </div>
@@ -288,7 +288,7 @@ function EnrollmentContent() {
                 onClick={() => setRegCategory(cat)}
                 className={`px-4 py-1.5 rounded-full transition-colors ${
                   regCategory === cat
-                    ? 'bg-[#2F5BFF] text-white shadow-xs font-semibold'
+                    ? 'bg-[#6750E8] text-white shadow-xs font-semibold'
                     : 'hover:text-slate-900 text-slate-600'
                 }`}
               >
@@ -298,9 +298,9 @@ function EnrollmentContent() {
           </div>
 
           {/* 9-Step Stepper (Page 15) */}
-          <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs overflow-x-auto">
+          <div className="bg-white rounded-2xl p-4 border border-[#ECEAF6] shadow-xs overflow-x-auto">
             <div className="flex items-center gap-2 text-xs text-slate-500 min-w-max">
-              <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#2F5BFF] text-white text-[11px] font-bold">1</span>
+              <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#6750E8] text-white text-[11px] font-bold">1</span>
               <span className="font-semibold text-slate-900">Enter details</span>
               <span className="text-slate-300">›</span>
               <span>2 Attach photograph</span>
@@ -322,7 +322,7 @@ function EnrollmentContent() {
           </div>
 
           {/* Student Registration Form (Page 15) */}
-          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-xs space-y-6">
+          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-[#ECEAF6] shadow-xs space-y-6">
             <h2 className="text-base font-bold text-slate-900">{regCategory} registration</h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 text-xs">
@@ -331,7 +331,7 @@ function EnrollmentContent() {
                 <input
                   type="text"
                   placeholder={`[${regCategory.toLowerCase()} id]`}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-hidden focus:border-[#2F5BFF]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-hidden focus:border-[#6750E8]"
                 />
               </div>
 
@@ -340,7 +340,7 @@ function EnrollmentContent() {
                 <input
                   type="text"
                   placeholder="[full name]"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-hidden focus:border-[#2F5BFF]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-hidden focus:border-[#6750E8]"
                 />
               </div>
 
@@ -349,41 +349,41 @@ function EnrollmentContent() {
                 <input
                   type="text"
                   placeholder="[roll number]"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-hidden focus:border-[#2F5BFF]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-hidden focus:border-[#6750E8]"
                 />
               </div>
 
               <div>
                 <label className="block font-medium text-slate-700 mb-2">Department</label>
-                <select className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 focus:outline-hidden focus:border-[#2F5BFF]">
+                <select className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 focus:outline-hidden focus:border-[#6750E8]">
                   <option>Select...</option>
                 </select>
               </div>
 
               <div>
                 <label className="block font-medium text-slate-700 mb-2">Programme</label>
-                <select className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 focus:outline-hidden focus:border-[#2F5BFF]">
+                <select className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 focus:outline-hidden focus:border-[#6750E8]">
                   <option>Select...</option>
                 </select>
               </div>
 
               <div>
                 <label className="block font-medium text-slate-700 mb-2">Academic year</label>
-                <select className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 focus:outline-hidden focus:border-[#2F5BFF]">
+                <select className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 focus:outline-hidden focus:border-[#6750E8]">
                   <option>Select...</option>
                 </select>
               </div>
 
               <div>
                 <label className="block font-medium text-slate-700 mb-2">Semester</label>
-                <select className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 focus:outline-hidden focus:border-[#2F5BFF]">
+                <select className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 focus:outline-hidden focus:border-[#6750E8]">
                   <option>Select...</option>
                 </select>
               </div>
 
               <div>
                 <label className="block font-medium text-slate-700 mb-2">Institution</label>
-                <select className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 focus:outline-hidden focus:border-[#2F5BFF]">
+                <select className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 focus:outline-hidden focus:border-[#6750E8]">
                   <option>Select...</option>
                 </select>
               </div>
@@ -393,7 +393,7 @@ function EnrollmentContent() {
                 <input
                   type="email"
                   placeholder="[email]"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-hidden focus:border-[#2F5BFF]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-hidden focus:border-[#6750E8]"
                 />
               </div>
 
@@ -401,7 +401,7 @@ function EnrollmentContent() {
                 <label className="block font-medium text-slate-700 mb-2">Photograph</label>
                 <button
                   type="button"
-                  className="w-full py-2.5 px-3.5 rounded-xl border border-dashed border-[#2F5BFF] text-[#2F5BFF] bg-[#EBF0FF]/40 text-center hover:bg-[#EBF0FF] transition-colors font-medium"
+                  className="w-full py-2.5 px-3.5 rounded-xl border border-dashed border-[#6750E8] text-[#6750E8] bg-[#F1EEFE]/40 text-center hover:bg-[#F1EEFE] transition-colors font-medium"
                 >
                   Attach file · stored privately
                 </button>
@@ -409,14 +409,14 @@ function EnrollmentContent() {
 
               <div>
                 <label className="block font-medium text-slate-700 mb-2">Validity</label>
-                <select className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 focus:outline-hidden focus:border-[#2F5BFF]">
+                <select className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 focus:outline-hidden focus:border-[#6750E8]">
                   <option>Select...</option>
                 </select>
               </div>
 
               <div>
                 <label className="block font-medium text-slate-700 mb-2">Access group</label>
-                <select className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 focus:outline-hidden focus:border-[#2F5BFF]">
+                <select className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 focus:outline-hidden focus:border-[#6750E8]">
                   <option>Select...</option>
                 </select>
               </div>
@@ -427,7 +427,7 @@ function EnrollmentContent() {
               <div className="flex items-center gap-3">
                 <button
                   type="button"
-                  className="px-5 py-2.5 rounded-full text-xs font-semibold bg-[#2F5BFF] text-white hover:bg-[#254EDB] transition-colors shadow-xs"
+                  className="px-5 py-2.5 rounded-full text-xs font-semibold bg-[#6750E8] text-white hover:bg-[#5641D6] transition-colors shadow-xs"
                 >
                   Submit for approval
                 </button>
@@ -466,7 +466,7 @@ function EnrollmentContent() {
 
             <button
               onClick={() => setActiveTab('approvals')}
-              className="px-4 py-2 rounded-full text-xs font-medium bg-[#2F5BFF] text-white hover:bg-[#254EDB] transition-colors shadow-xs"
+              className="px-4 py-2 rounded-full text-xs font-medium bg-[#6750E8] text-white hover:bg-[#5641D6] transition-colors shadow-xs"
             >
               Continue to approval
             </button>
@@ -481,9 +481,9 @@ function EnrollmentContent() {
           </div>
 
           {/* 11-Step Stepper (Page 18) */}
-          <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs overflow-x-auto">
+          <div className="bg-white rounded-2xl p-4 border border-[#ECEAF6] shadow-xs overflow-x-auto">
             <div className="flex items-center gap-2 text-xs text-slate-500 min-w-max">
-              <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#2F5BFF] text-white text-[11px] font-bold">1</span>
+              <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#6750E8] text-white text-[11px] font-bold">1</span>
               <span className="font-semibold text-slate-900">Download template</span>
               <span className="text-slate-300">›</span>
               <span>2 Upload workbook</span>
@@ -510,7 +510,7 @@ function EnrollmentContent() {
 
           {/* 7 Stat Cards Grid (Page 18) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between">
+            <div className="bg-white rounded-2xl p-5 border border-[#ECEAF6] shadow-xs flex flex-col justify-between">
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-slate-400" />
                 <span className="text-xs font-medium text-slate-700">Total rows</span>
@@ -519,7 +519,7 @@ function EnrollmentContent() {
               <div><span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-[#FFF4E5] text-[#B45309]">Awaiting backend</span></div>
             </div>
 
-            <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between">
+            <div className="bg-white rounded-2xl p-5 border border-[#ECEAF6] shadow-xs flex flex-col justify-between">
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-[#1FB36B]" />
                 <span className="text-xs font-medium text-slate-700">Valid rows</span>
@@ -528,7 +528,7 @@ function EnrollmentContent() {
               <div><span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-[#FFF4E5] text-[#B45309]">Awaiting backend</span></div>
             </div>
 
-            <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between">
+            <div className="bg-white rounded-2xl p-5 border border-[#ECEAF6] shadow-xs flex flex-col justify-between">
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-[#C93338]" />
                 <span className="text-xs font-medium text-slate-700">Invalid rows</span>
@@ -537,7 +537,7 @@ function EnrollmentContent() {
               <div><span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-[#FFF4E5] text-[#B45309]">Awaiting backend</span></div>
             </div>
 
-            <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between">
+            <div className="bg-white rounded-2xl p-5 border border-[#ECEAF6] shadow-xs flex flex-col justify-between">
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-amber-500" />
                 <span className="text-xs font-medium text-slate-700">Duplicate rows</span>
@@ -546,7 +546,7 @@ function EnrollmentContent() {
               <div><span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-[#FFF4E5] text-[#B45309]">Awaiting backend</span></div>
             </div>
 
-            <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between">
+            <div className="bg-white rounded-2xl p-5 border border-[#ECEAF6] shadow-xs flex flex-col justify-between">
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-amber-500" />
                 <span className="text-xs font-medium text-slate-700">Missing photographs</span>
@@ -555,7 +555,7 @@ function EnrollmentContent() {
               <div><span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-[#FFF4E5] text-[#B45309]">Awaiting backend</span></div>
             </div>
 
-            <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between">
+            <div className="bg-white rounded-2xl p-5 border border-[#ECEAF6] shadow-xs flex flex-col justify-between">
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-amber-500" />
                 <span className="text-xs font-medium text-slate-700">Unmapped photographs</span>
@@ -564,9 +564,9 @@ function EnrollmentContent() {
               <div><span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-[#FFF4E5] text-[#B45309]">Awaiting backend</span></div>
             </div>
 
-            <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between">
+            <div className="bg-white rounded-2xl p-5 border border-[#ECEAF6] shadow-xs flex flex-col justify-between">
               <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-[#2F5BFF]" />
+                <span className="w-2 h-2 rounded-full bg-[#6750E8]" />
                 <span className="text-xs font-medium text-slate-700">Pending decisions</span>
               </div>
               <div className="my-3 text-2xl font-bold text-slate-900">—</div>
@@ -581,10 +581,10 @@ function EnrollmentContent() {
               <input
                 type="text"
                 placeholder="Search errors by row"
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:border-[#2F5BFF]"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:border-[#6750E8]"
               />
             </div>
-            <select className="px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-700 focus:outline-hidden focus:border-[#2F5BFF]">
+            <select className="px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-700 focus:outline-hidden focus:border-[#6750E8]">
               <option value="">Problem type</option>
               <option value="Format">Format error</option>
               <option value="Duplicate">Duplicate key</option>
@@ -592,7 +592,7 @@ function EnrollmentContent() {
           </div>
 
           {/* Table Container */}
-          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+          <div className="bg-white rounded-2xl border border-[#ECEAF6] shadow-xs overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
@@ -609,7 +609,7 @@ function EnrollmentContent() {
                     <tr>
                       <td colSpan={5} className="py-20 text-center">
                         <div className="flex flex-col items-center justify-center">
-                          <div className="w-12 h-12 rounded-2xl bg-[#EBF0FF] text-[#2F5BFF] flex items-center justify-center mb-3">
+                          <div className="w-12 h-12 rounded-2xl bg-[#F1EEFE] text-[#6750E8] flex items-center justify-center mb-3">
                             <FileSpreadsheet className="w-6 h-6" />
                           </div>
                           <h3 className="text-base font-bold text-slate-900 mb-1">No import batch</h3>
@@ -674,7 +674,7 @@ function EnrollmentContent() {
               Rows are validated, checked for duplicates against existing People Database records, and staged for confirmation. Existing records are never overwritten silently.
             </p>
             <div className="flex items-center justify-center gap-3 pt-2">
-              <label className="px-5 py-2.5 rounded-full text-xs font-semibold bg-[#2F5BFF] text-white hover:bg-[#254EDB] transition-colors shadow-xs cursor-pointer">
+              <label className="px-5 py-2.5 rounded-full text-xs font-semibold bg-[#6750E8] text-white hover:bg-[#5641D6] transition-colors shadow-xs cursor-pointer">
                 <span>Choose CSV File</span>
                 <input type="file" accept=".csv" onChange={handleBulkCsvUpload} className="hidden" />
               </label>
@@ -692,7 +692,7 @@ function EnrollmentContent() {
                 <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
                   NEW REGISTRATION REQUESTS
                 </h1>
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#EBF0FF] text-[#2F5BFF]">
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#F1EEFE] text-[#6750E8]">
                   Guard Workflow A Queue
                 </span>
               </div>
@@ -711,13 +711,13 @@ function EnrollmentContent() {
                 value={approvalSearch}
                 onChange={(e) => setApprovalSearch(e.target.value)}
                 placeholder="Search submissions by name, request ID, or plate"
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:border-[#2F5BFF]"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:border-[#6750E8]"
               />
             </div>
             <select
               value={approvalCategory}
               onChange={(e) => setApprovalCategory(e.target.value)}
-              className="px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-700 focus:outline-hidden focus:border-[#2F5BFF]"
+              className="px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-700 focus:outline-hidden focus:border-[#6750E8]"
             >
               <option value="">All Categories</option>
               <option value="Visitor">Visitor</option>
@@ -729,7 +729,7 @@ function EnrollmentContent() {
             <select
               value={approvalStatus}
               onChange={(e) => setApprovalStatus(e.target.value)}
-              className="px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-700 focus:outline-hidden focus:border-[#2F5BFF]"
+              className="px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-700 focus:outline-hidden focus:border-[#6750E8]"
             >
               <option value="">All Statuses</option>
               <option value="Pending">Pending Approval</option>
@@ -740,7 +740,7 @@ function EnrollmentContent() {
           </div>
 
           {/* Table Container */}
-          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+          <div className="bg-white rounded-2xl border border-[#ECEAF6] shadow-xs overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
@@ -759,7 +759,7 @@ function EnrollmentContent() {
                     <tr>
                       <td colSpan={7} className="py-16 text-center">
                         <div className="flex flex-col items-center justify-center">
-                          <div className="w-12 h-12 rounded-2xl bg-[#EBF0FF] text-[#2F5BFF] flex items-center justify-center mb-3">
+                          <div className="w-12 h-12 rounded-2xl bg-[#F1EEFE] text-[#6750E8] flex items-center justify-center mb-3">
                             <CheckCircle2 className="w-6 h-6" />
                           </div>
                           <h3 className="text-base font-bold text-slate-900 mb-1">No registration requests found</h3>
@@ -828,7 +828,7 @@ function EnrollmentContent() {
                                 : req.status === 'REJECTED'
                                 ? 'bg-[#FDF2F2] text-[#C93338] border border-[#C93338]/30'
                                 : req.status === 'ADDITIONAL_INFO_REQUIRED'
-                                ? 'bg-[#EBF0FF] text-[#2F5BFF] border border-[#2F5BFF]/30'
+                                ? 'bg-[#F1EEFE] text-[#6750E8] border border-[#6750E8]/30'
                                 : 'bg-[#FFF8E6] text-[#D97706] border border-[#FFB547]/30'
                             }`}
                           >
@@ -862,7 +862,7 @@ function EnrollmentContent() {
                                   setInfoModalReq(req);
                                   setInfoPrompt('');
                                 }}
-                                className="px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-[#2F5BFF] text-[11px] font-semibold cursor-pointer"
+                                className="px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-[#6750E8] text-[11px] font-semibold cursor-pointer"
                               >
                                 Request Info
                               </button>
@@ -943,7 +943,7 @@ function EnrollmentContent() {
                 <textarea required rows={3} value={infoPrompt} onChange={(e) => setInfoPrompt(e.target.value)} placeholder="e.g. Please re-capture vehicle RC / clearer front photograph..." className="w-full px-3 py-2 rounded-xl border border-slate-200 outline-none" />
                 <div className="flex justify-end gap-2">
                   <button type="button" onClick={() => setInfoModalReq(null)} className="px-4 py-2 rounded-full border border-slate-200 font-semibold cursor-pointer">Cancel</button>
-                  <button type="submit" className="px-5 py-2 rounded-full bg-[#2F5BFF] text-white font-bold cursor-pointer">Send Info Request</button>
+                  <button type="submit" className="px-5 py-2 rounded-full bg-[#6750E8] text-white font-bold cursor-pointer">Send Info Request</button>
                 </div>
               </form>
             </div>
@@ -976,15 +976,15 @@ function EnrollmentContent() {
               <button className="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors shadow-xs">
                 Retry failed enrollment
               </button>
-              <button className="px-4 py-1.5 rounded-full text-xs font-medium bg-[#2F5BFF] text-white hover:bg-[#254EDB] transition-colors shadow-xs">
+              <button className="px-4 py-1.5 rounded-full text-xs font-medium bg-[#6750E8] text-white hover:bg-[#5641D6] transition-colors shadow-xs">
                 Submit approved enrollment
               </button>
             </div>
           </div>
 
           {/* Blue Banner (Page 20) */}
-          <div className="bg-[#EBF0FF] border border-[#D0DEFF] text-[#1E3A8A] rounded-2xl p-4 text-xs flex items-center gap-3 shadow-2xs">
-            <Hexagon className="w-4 h-4 text-[#2F5BFF] shrink-0" />
+          <div className="bg-[#F1EEFE] border border-[#D0DEFF] text-[#1E3A8A] rounded-2xl p-4 text-xs flex items-center gap-3 shadow-2xs">
+            <Hexagon className="w-4 h-4 text-[#6750E8] shrink-0" />
             <p className="leading-relaxed">
               The institution's backend and existing model are authoritative. No model response is simulated here.
             </p>
@@ -992,16 +992,16 @@ function EnrollmentContent() {
 
           {/* 6 Stat Cards Grid (Page 20) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between">
+            <div className="bg-white rounded-2xl p-5 border border-[#ECEAF6] shadow-xs flex flex-col justify-between">
               <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-[#2F5BFF]" />
+                <span className="w-2 h-2 rounded-full bg-[#6750E8]" />
                 <span className="text-xs font-medium text-slate-700">Eligible records</span>
               </div>
               <div className="my-3 text-2xl font-bold text-slate-900">—</div>
               <div><span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-[#FFF4E5] text-[#B45309]">Awaiting backend</span></div>
             </div>
 
-            <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between">
+            <div className="bg-white rounded-2xl p-5 border border-[#ECEAF6] shadow-xs flex flex-col justify-between">
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-amber-500" />
                 <span className="text-xs font-medium text-slate-700">Pending submissions</span>
@@ -1010,7 +1010,7 @@ function EnrollmentContent() {
               <div><span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-[#FFF4E5] text-[#B45309]">Awaiting backend</span></div>
             </div>
 
-            <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between">
+            <div className="bg-white rounded-2xl p-5 border border-[#ECEAF6] shadow-xs flex flex-col justify-between">
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-teal-500" />
                 <span className="text-xs font-medium text-slate-700">Processing</span>
@@ -1019,7 +1019,7 @@ function EnrollmentContent() {
               <div><span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-[#FFF4E5] text-[#B45309]">Awaiting backend</span></div>
             </div>
 
-            <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between">
+            <div className="bg-white rounded-2xl p-5 border border-[#ECEAF6] shadow-xs flex flex-col justify-between">
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-[#1FB36B]" />
                 <span className="text-xs font-medium text-slate-700">Successfully enrolled</span>
@@ -1028,7 +1028,7 @@ function EnrollmentContent() {
               <div><span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-[#FFF4E5] text-[#B45309]">Awaiting backend</span></div>
             </div>
 
-            <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between">
+            <div className="bg-white rounded-2xl p-5 border border-[#ECEAF6] shadow-xs flex flex-col justify-between">
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-[#C93338]" />
                 <span className="text-xs font-medium text-slate-700">Failed</span>
@@ -1037,7 +1037,7 @@ function EnrollmentContent() {
               <div><span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-[#FFF4E5] text-[#B45309]">Awaiting backend</span></div>
             </div>
 
-            <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between">
+            <div className="bg-white rounded-2xl p-5 border border-[#ECEAF6] shadow-xs flex flex-col justify-between">
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-amber-500" />
                 <span className="text-xs font-medium text-slate-700">Needs review</span>
@@ -1054,15 +1054,15 @@ function EnrollmentContent() {
               <input
                 type="text"
                 placeholder="Search enrollment requests"
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:border-[#2F5BFF]"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:border-[#6750E8]"
               />
             </div>
-            <select className="px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-700 focus:outline-hidden focus:border-[#2F5BFF]">
+            <select className="px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-700 focus:outline-hidden focus:border-[#6750E8]">
               <option value="">Status</option>
               <option value="Ready">Ready</option>
               <option value="Failed">Failed</option>
             </select>
-            <select className="px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-700 focus:outline-hidden focus:border-[#2F5BFF]">
+            <select className="px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-700 focus:outline-hidden focus:border-[#6750E8]">
               <option value="">Registration type</option>
               <option value="Single">Single</option>
               <option value="Batch">Batch</option>
@@ -1070,7 +1070,7 @@ function EnrollmentContent() {
           </div>
 
           {/* Table Container */}
-          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+          <div className="bg-white rounded-2xl border border-[#ECEAF6] shadow-xs overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
@@ -1090,7 +1090,7 @@ function EnrollmentContent() {
                   <tr>
                     <td colSpan={9} className="py-20 text-center">
                       <div className="flex flex-col items-center justify-center">
-                        <div className="w-12 h-12 rounded-2xl bg-[#EBF0FF] text-[#2F5BFF] flex items-center justify-center mb-3">
+                        <div className="w-12 h-12 rounded-2xl bg-[#F1EEFE] text-[#6750E8] flex items-center justify-center mb-3">
                           <Cpu className="w-6 h-6" />
                         </div>
                         <h3 className="text-base font-bold text-slate-900 mb-1">Enrollment queue is empty</h3>
@@ -1113,7 +1113,7 @@ function EnrollmentContent() {
           </div>
 
           {/* Enrollment Details List (Page 20 Bottom) */}
-          <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-4">
+          <div className="bg-white rounded-2xl p-6 border border-[#ECEAF6] shadow-xs space-y-4">
             <h3 className="text-sm font-bold text-slate-900">Enrollment details</h3>
             <div className="space-y-3 text-xs divide-y divide-slate-100">
               <div className="flex items-center justify-between pt-2"><span className="text-slate-500">Person mapping</span><span className="font-mono text-slate-700">—</span></div>

@@ -1,12 +1,17 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   DoorClosed,
   Search,
   CheckCircle2,
   Clock,
   RefreshCw,
+  ShieldCheck,
+  Sparkles,
+  UserCheck,
+  Calendar,
 } from 'lucide-react';
 import { liveSync } from '@/lib/services/live-sync';
 import { useLanguage } from '@/lib/contexts/language-context';
@@ -18,6 +23,8 @@ export default function GatesPage() {
   const [events, setEvents] = useState<VerificationEvent[]>(() => liveSync.getEvents());
   const [searchQuery, setSearchQuery] = useState('');
   const [gateFilter, setGateFilter] = useState<string>('ALL');
+  const [dateFilter, setDateFilter] = useState<'ALL' | 'TODAY' | '7D'>('ALL');
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
@@ -78,8 +85,19 @@ export default function GatesPage() {
   }, [verifiedFaceEvents]);
 
   const filteredEvents = useMemo(() => {
+    const now = Date.now();
+    const todayStr = new Date().toDateString();
+
     return verifiedFaceEvents.filter((ev) => {
       if (gateFilter !== 'ALL' && ev.gate_id !== gateFilter) return false;
+
+      if (dateFilter === 'TODAY') {
+        if (!ev.timestamp || new Date(ev.timestamp).toDateString() !== todayStr) return false;
+      } else if (dateFilter === '7D') {
+        const ts = ev.timestamp ? new Date(ev.timestamp).getTime() : 0;
+        if (!ts || now - ts > 7 * 24 * 60 * 60 * 1000) return false;
+      }
+
       if (!searchQuery.trim()) return true;
       const q = searchQuery.toLowerCase();
       return (
@@ -88,12 +106,17 @@ export default function GatesPage() {
         String(ev.gate_name || ev.gate_id || '').toLowerCase().includes(q)
       );
     });
-  }, [verifiedFaceEvents, gateFilter, searchQuery]);
+  }, [verifiedFaceEvents, gateFilter, dateFilter, searchQuery]);
+
+  const selectedEvent = useMemo(() => {
+    if (filteredEvents.length === 0) return null;
+    return filteredEvents.find((ev) => ev.id === selectedId) || filteredEvents[0];
+  }, [filteredEvents, selectedId]);
 
   const formatTime = (ts?: string) => {
     if (!ts) return '—';
     try {
-      return new Date(ts).toLocaleString('en-IN', {
+      return new Date(ts).toLocaleString(isHi ? 'hi-IN' : 'en-IN', {
         dateStyle: 'medium',
         timeStyle: 'short',
       });
@@ -102,15 +125,51 @@ export default function GatesPage() {
     }
   };
 
+  const metricCards = [
+    {
+      label: isHi ? 'कुल गेट' : 'Total Gates',
+      value: gateOptions.length,
+      icon: DoorClosed,
+      accent: 'text-[#17182B]',
+      badge: isHi ? 'पंजीकृत' : 'Registered',
+    },
+    {
+      label: isHi ? 'सक्रिय गेट' : 'Active Gates',
+      value: gateOptions.length,
+      icon: ShieldCheck,
+      accent: 'text-[#6750E8]',
+      badge: isHi ? 'ऑनलाइन' : 'Operational',
+    },
+    {
+      label: isHi ? 'सफल सत्यापन' : 'Total Successful Verifications',
+      value: verifiedFaceEvents.length,
+      icon: UserCheck,
+      accent: 'text-[#17182B]',
+      badge: isHi ? 'लाइव सिंक' : 'Live Synced',
+    },
+    {
+      label: isHi ? 'आज के सत्यापन' : "Today's Verifications",
+      value: todaysCount,
+      icon: Sparkles,
+      accent: 'text-[#6750E8]',
+      badge: isHi ? 'आज' : 'Today',
+    },
+  ];
+
+  const activeFilterCount =
+    (gateFilter !== 'ALL' ? 1 : 0) +
+    (dateFilter !== 'ALL' ? 1 : 0) +
+    (searchQuery.trim() ? 1 : 0);
+
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-12">
-      {/* Header */}
+    <div className="space-y-6 pb-12">
+      {/* Header Row */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#172B4D]">
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#17182B]">
             {isHi ? 'गेट और परिधि' : 'Gates & Perimeter'}
           </h1>
-          <p className="text-xs sm:text-sm text-[#718096] mt-1">
+          <p className="text-xs sm:text-sm text-[#74758A] mt-1">
             {isHi
               ? 'गार्ड वेब ऐप टर्मिनलों से लाइव सिंक किए गए गेट-वार फेस सत्यापन रिकॉर्ड।'
               : 'Gate-wise face verification records synced live from Guard Web App terminals.'}
@@ -121,142 +180,342 @@ export default function GatesPage() {
           type="button"
           onClick={handleRefresh}
           disabled={refreshing}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold bg-white border border-slate-200 text-[#172B4D] hover:border-[#2F5BFF] transition-colors shadow-[0_4px_20px_rgba(23,43,77,0.05)] cursor-pointer self-start"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold bg-gradient-to-r from-[#6750E8] to-[#8875F5] text-white shadow-[0_10px_24px_rgba(103,80,232,0.28)] hover:opacity-95 transition-all cursor-pointer self-start"
         >
-          <RefreshCw className={`w-3.5 h-3.5 text-[#2F5BFF] ${refreshing ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
           <span>{isHi ? 'रीफ्रेश करें' : 'Refresh'}</span>
         </button>
       </div>
 
-      {/* Real-Data Metric Cards (0 when empty, never blank) */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-[0_4px_20px_rgba(23,43,77,0.05)]">
-          <span className="text-xs font-medium text-[#718096]">{isHi ? 'कुल गेट' : 'Total Gates'}</span>
-          <div className="mt-2 text-2xl font-bold text-[#172B4D]">{gateOptions.length}</div>
-        </div>
-        <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-[0_4px_20px_rgba(23,43,77,0.05)]">
-          <span className="text-xs font-medium text-[#718096]">{isHi ? 'सक्रिय गेट' : 'Active Gates'}</span>
-          <div className="mt-2 text-2xl font-bold text-[#2F5BFF]">{gateOptions.length}</div>
-        </div>
-        <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-[0_4px_20px_rgba(23,43,77,0.05)]">
-          <span className="text-xs font-medium text-[#718096]">{isHi ? 'सफल सत्यापन' : 'Total Successful Verifications'}</span>
-          <div className="mt-2 text-2xl font-bold text-[#172B4D]">{verifiedFaceEvents.length}</div>
-        </div>
-        <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-[0_4px_20px_rgba(23,43,77,0.05)]">
-          <span className="text-xs font-medium text-[#718096]">{isHi ? 'आज के सत्यापन' : "Today's Verifications"}</span>
-          <div className="mt-2 text-2xl font-bold text-[#2F5BFF]">{todaysCount}</div>
-        </div>
+      {/* FINNOVA Top 4 Metric Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {metricCards.map((card, idx) => {
+          const Icon = card.icon;
+          return (
+            <motion.div
+              key={card.label}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.24, delay: idx * 0.05 }}
+              whileHover={{ y: -3 }}
+              className="bg-white rounded-[24px] p-5 border border-[#ECEAF6] shadow-[0_10px_30px_rgba(25,26,46,0.04)] flex flex-col justify-between gap-4"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <span className="text-xs font-semibold text-[#74758A] leading-snug">
+                  {card.label}
+                </span>
+                <span className="w-9 h-9 rounded-full bg-[#6750E8]/10 text-[#6750E8] flex items-center justify-center shrink-0">
+                  <Icon className="w-4 h-4" />
+                </span>
+              </div>
+              <div className="flex items-end justify-between">
+                <span className={`text-3xl font-extrabold tracking-tight ${card.accent}`}>
+                  {card.value}
+                </span>
+                <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#F6F5FB] text-[#6750E8]">
+                  {card.badge}
+                </span>
+              </div>
+            </motion.div>
+          );
+        })}
       </div>
 
-      {/* Gate-Wise Activity Breakdown */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        {gateOptions.map((g) => (
-          <button
-            key={g}
-            type="button"
-            onClick={() => setGateFilter(gateFilter === g ? 'ALL' : g)}
-            className={`text-left p-4 rounded-2xl border transition-all cursor-pointer ${
-              gateFilter === g
-                ? 'bg-[#EEF2FF] border-[#2F5BFF]'
-                : 'bg-white border-slate-200/80 hover:border-[#2F5BFF]/50'
-            }`}
-          >
-            <div className="flex items-center justify-between">
-              <span className="font-mono text-xs font-bold text-slate-900">{g}</span>
-              <span className="font-mono text-xs font-bold text-[#2F5BFF]">
-                {gateCounts[g] ?? 0} verified
-              </span>
-            </div>
-          </button>
-        ))}
-      </div>
-
-      {/* Filters */}
-      <div className="flex flex-col sm:flex-row gap-3">
-        <div className="relative flex-1">
-          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input
-            type="text"
-            placeholder="Search by person name, person ID, or gate..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#2F5BFF]"
-          />
-        </div>
-        <select
-          value={gateFilter}
-          onChange={(e) => setGateFilter(e.target.value)}
-          aria-label="Filter by gate"
-          className="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 focus:outline-none focus:border-[#2F5BFF]"
-        >
-          <option value="ALL">All Gates</option>
-          {gateOptions.map((g) => (
-            <option key={g} value={g}>
-              {g}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      {/* Gate-Wise Face Verification Table */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <DoorClosed className="w-4 h-4 text-[#2F5BFF]" />
-            <h2 className="text-sm font-bold text-slate-900">
-              Gate-Wise Face Verification Records ({filteredEvents.length})
-            </h2>
+      {/* Rounded Filter Bar + Gate Chips */}
+      <div className="bg-white rounded-[24px] p-4 border border-[#ECEAF6] shadow-[0_8px_24px_rgba(25,26,46,0.03)] space-y-3">
+        <div className="flex flex-col lg:flex-row lg:items-center gap-3">
+          <div className="flex items-center gap-2 text-xs font-bold text-[#17182B] shrink-0 pr-2">
+            <span>{isHi ? 'सक्रिय फ़िल्टर' : 'Active filters'}</span>
+            <span className="w-6 h-6 rounded-full bg-[#191A2E] text-white text-[11px] flex items-center justify-center">
+              {activeFilterCount}
+            </span>
           </div>
-          <span className="font-mono text-[11px] text-slate-500">Latest first</span>
+
+          {/* Gate Filter Select */}
+          <select
+            value={gateFilter}
+            onChange={(e) => setGateFilter(e.target.value)}
+            aria-label={isHi ? 'गेट चुनें' : 'Filter by gate'}
+            className="px-4 py-2.5 rounded-full border border-[#ECEAF6] bg-[#F6F5FB] text-xs font-semibold text-[#17182B] focus:outline-none focus:border-[#6750E8] cursor-pointer"
+          >
+            <option value="ALL">{isHi ? 'सभी गेट' : 'All Gates'}</option>
+            {gateOptions.map((g) => (
+              <option key={g} value={g}>
+                {g} ({gateCounts[g] ?? 0})
+              </option>
+            ))}
+          </select>
+
+          {/* Date Range Filter */}
+          <div className="flex items-center gap-1 p-1 rounded-full bg-[#F6F5FB] border border-[#ECEAF6] shrink-0">
+            {(
+              [
+                { id: 'ALL', label: isHi ? 'सभी समय' : 'All Time' },
+                { id: 'TODAY', label: isHi ? 'आज' : 'Today' },
+                { id: '7D', label: isHi ? '7 दिन' : '7 Days' },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setDateFilter(opt.id)}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                  dateFilter === opt.id
+                    ? 'bg-gradient-to-r from-[#6750E8] to-[#8875F5] text-white shadow-xs'
+                    : 'text-[#74758A] hover:text-[#17182B]'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Search Box */}
+          <div className="relative flex-1">
+            <Search className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-[#74758A]" />
+            <input
+              type="text"
+              placeholder={
+                isHi
+                  ? 'नाम, आईडी या गेट से खोजें...'
+                  : 'Search by person name, person ID, or gate...'
+              }
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-10 pr-4 py-2.5 rounded-full border border-[#ECEAF6] bg-[#F6F5FB] text-xs sm:text-sm text-[#17182B] placeholder:text-[#74758A] focus:outline-none focus:bg-white focus:border-[#6750E8]"
+            />
+          </div>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-mono uppercase text-slate-500">
-                <th className="py-3 px-4">Person Name</th>
-                <th className="py-3 px-4">Person ID</th>
-                <th className="py-3 px-4">Gate</th>
-                <th className="py-3 px-4">Verification Time</th>
-                <th className="py-3 px-4">Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 text-xs">
-              {filteredEvents.length === 0 ? (
-                <tr>
-                  <td colSpan={5} className="py-12 text-center text-slate-400">
-                    No successful face verifications recorded for the selected gate yet.
-                  </td>
-                </tr>
-              ) : (
-                filteredEvents.map((ev) => (
-                  <tr key={ev.id} className="hover:bg-slate-50/70">
-                    <td className="py-3 px-4 font-semibold text-slate-900">
-                      {ev.person_name || 'Verified Subject'}
-                    </td>
-                    <td className="py-3 px-4 font-mono text-slate-600">
-                      {ev.person_id ? ev.person_id.slice(0, 8).toUpperCase() : '—'}
-                    </td>
-                    <td className="py-3 px-4 font-mono font-semibold text-[#2F5BFF]">
-                      {ev.gate_name || ev.gate_id || 'GATE-01'}
-                    </td>
-                    <td className="py-3 px-4 font-mono text-slate-600">
-                      <span className="inline-flex items-center gap-1.5">
-                        <Clock className="w-3.5 h-3.5 text-slate-400" />
-                        {formatTime(ev.timestamp)}
+        {/* Gate Quick-Select Pills */}
+        <div className="flex flex-wrap items-center gap-2 pt-1">
+          {gateOptions.map((g) => {
+            const active = gateFilter === g;
+            return (
+              <button
+                key={g}
+                type="button"
+                onClick={() => setGateFilter(active ? 'ALL' : g)}
+                className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                  active
+                    ? 'bg-[#191A2E] text-white shadow-xs'
+                    : 'bg-[#F6F5FB] text-[#17182B] hover:bg-[#ECEAF6]'
+                }`}
+              >
+                <span className="font-mono">{g}</span>
+                <span
+                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                    active ? 'bg-[#6750E8] text-white' : 'bg-white text-[#6750E8]'
+                  }`}
+                >
+                  {gateCounts[g] ?? 0}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* FINNOVA Signature Dark-Navy & Electric-Violet Split-Panel */}
+      <div className="bg-[#191A2E] rounded-[28px] p-4 sm:p-6 shadow-[0_24px_60px_rgba(25,26,46,0.18)] grid grid-cols-1 lg:grid-cols-12 gap-5">
+        {/* Left List: Gate-Wise Face Verification Feed */}
+        <div className="lg:col-span-5 flex flex-col gap-3">
+          <div className="flex items-center justify-between px-2 pt-1">
+            <h2 className="text-sm font-bold text-white flex items-center gap-2">
+              <DoorClosed className="w-4 h-4 text-[#8875F5]" />
+              <span>
+                {isHi ? 'गेट-वार सत्यापन रिकॉर्ड' : 'Gate Verification Activity'}
+              </span>
+            </h2>
+            <span className="px-2.5 py-0.5 rounded-full bg-white/10 text-xs font-bold text-white">
+              {filteredEvents.length}
+            </span>
+          </div>
+
+          <div className="max-h-[460px] overflow-y-auto space-y-2.5 pr-1">
+            {filteredEvents.length === 0 ? (
+              <div className="rounded-2xl bg-[#22243D] p-8 text-center text-xs text-slate-300">
+                {isHi
+                  ? 'चयनित फ़िल्टर के लिए कोई सफल फेस सत्यापन रिकॉर्ड नहीं मिला।'
+                  : 'No successful face verifications recorded for the selected filters yet.'}
+              </div>
+            ) : (
+              filteredEvents.map((ev) => {
+                const isSelected = selectedEvent?.id === ev.id;
+                const initials = (ev.person_name || 'S')
+                  .split(' ')
+                  .slice(0, 2)
+                  .map((p) => p.charAt(0).toUpperCase())
+                  .join('');
+
+                return (
+                  <motion.button
+                    key={ev.id}
+                    type="button"
+                    onClick={() => setSelectedId(ev.id)}
+                    whileHover={{ x: 2 }}
+                    className={`w-full text-left rounded-2xl p-3.5 transition-all cursor-pointer flex items-center justify-between gap-3 ${
+                      isSelected
+                        ? 'bg-gradient-to-r from-[#6750E8] to-[#8875F5] text-white shadow-[0_12px_28px_rgba(103,80,232,0.38)]'
+                        : 'bg-[#22243D] hover:bg-[#2A2C4A] text-white'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span
+                        className={`w-10 h-10 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
+                          isSelected
+                            ? 'bg-white/20 text-white'
+                            : 'bg-[#6750E8]/25 text-[#B4A9FF]'
+                        }`}
+                      >
+                        {initials}
                       </span>
-                    </td>
-                    <td className="py-3 px-4">
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#EEF2FF] text-[#2F5BFF]">
-                        <CheckCircle2 className="w-3 h-3" />
-                        Verified
+                      <div className="min-w-0">
+                        <div className="text-xs sm:text-sm font-bold truncate">
+                          {ev.person_name || 'Verified Subject'}
+                        </div>
+                        <div
+                          className={`text-[11px] font-mono truncate ${
+                            isSelected ? 'text-white/80' : 'text-slate-400'
+                          }`}
+                        >
+                          {ev.gate_name || ev.gate_id || 'GATE-01'}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col items-end shrink-0 gap-1">
+                      <span
+                        className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                          isSelected
+                            ? 'bg-white text-[#6750E8]'
+                            : 'bg-white/10 text-emerald-300'
+                        }`}
+                      >
+                        {isHi ? 'सत्यापित' : 'Verified'}
                       </span>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+                      <span
+                        className={`text-[10px] font-mono ${
+                          isSelected ? 'text-white/80' : 'text-slate-400'
+                        }`}
+                      >
+                        {ev.person_id ? ev.person_id.slice(0, 8).toUpperCase() : '—'}
+                      </span>
+                    </div>
+                  </motion.button>
+                );
+              })
+            )}
+          </div>
+        </div>
+
+        {/* Right Panel: Selected Verification Detail Card */}
+        <div className="lg:col-span-7 bg-gradient-to-br from-[#6750E8] via-[#7A63EE] to-[#5641D6] rounded-[22px] p-6 sm:p-8 text-white flex flex-col justify-between min-h-[380px] shadow-[0_18px_40px_rgba(103,80,232,0.32)]">
+          <AnimatePresence mode="wait">
+            {selectedEvent ? (
+              <motion.div
+                key={selectedEvent.id}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.18 }}
+                className="flex flex-col justify-between h-full gap-6"
+              >
+                {/* Top Identity Header */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="flex items-center gap-4">
+                    <div className="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center text-lg font-extrabold text-white shrink-0">
+                      {(selectedEvent.person_name || 'V').charAt(0).toUpperCase()}
+                    </div>
+                    <div>
+                      <div className="text-[11px] uppercase tracking-wider text-white/75 font-semibold">
+                        {isHi ? 'फेस सत्यापन विवरण' : 'Face Verification Details'}
+                      </div>
+                      <h3 className="text-xl sm:text-2xl font-extrabold tracking-tight mt-0.5">
+                        {selectedEvent.person_name || 'Verified Subject'}
+                      </h3>
+                      <div className="text-xs font-mono text-white/80 mt-0.5">
+                        ID: {selectedEvent.person_id ? selectedEvent.person_id.slice(0, 12).toUpperCase() : '—'}
+                      </div>
+                    </div>
+                  </div>
+
+                  <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white text-[#6750E8] text-xs font-extrabold self-start sm:self-center shadow-sm">
+                    <CheckCircle2 className="w-4 h-4" />
+                    {isHi ? 'सत्यापित प्रवेश' : 'Verified'}
+                  </span>
+                </div>
+
+                {/* Middle Glass Metric Cards */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                  <div className="bg-white/15 backdrop-blur-md rounded-2xl p-4 border border-white/10">
+                    <div className="flex items-center gap-1.5 text-[11px] text-white/75 font-medium">
+                      <DoorClosed className="w-3.5 h-3.5" />
+                      <span>{isHi ? 'गेट स्थान' : 'Gate Location'}</span>
+                    </div>
+                    <div className="mt-2 text-base font-extrabold font-mono">
+                      {selectedEvent.gate_name || selectedEvent.gate_id || 'GATE-01'}
+                    </div>
+                    <div className="text-[11px] text-white/75 font-mono mt-0.5">
+                      {selectedEvent.gate_id || 'GATE-01'}
+                    </div>
+                  </div>
+
+                  <div className="bg-white/15 backdrop-blur-md rounded-2xl p-4 border border-white/10">
+                    <div className="flex items-center gap-1.5 text-[11px] text-white/75 font-medium">
+                      <Calendar className="w-3.5 h-3.5" />
+                      <span>{isHi ? 'सत्यापन समय' : 'Verification Time'}</span>
+                    </div>
+                    <div className="mt-2 text-sm font-bold leading-snug">
+                      {formatTime(selectedEvent.timestamp)}
+                    </div>
+                  </div>
+
+                  <div className="bg-white/15 backdrop-blur-md rounded-2xl p-4 border border-white/10">
+                    <div className="flex items-center gap-1.5 text-[11px] text-white/75 font-medium">
+                      <ShieldCheck className="w-3.5 h-3.5" />
+                      <span>{isHi ? 'गार्ड टर्मिनल' : 'Guard Terminal'}</span>
+                    </div>
+                    <div className="mt-2 text-sm font-bold truncate">
+                      {selectedEvent.guard_name || selectedEvent.guard_id || (isHi ? 'गार्ड वेब ऐप' : 'Guard Web App')}
+                    </div>
+                    <div className="text-[11px] text-white/75 font-mono mt-0.5">
+                      {selectedEvent.similarity_score
+                        ? `${isHi ? 'मिलान' : 'Match'}: ${Math.round(selectedEvent.similarity_score * 100)}%`
+                        : isHi
+                        ? 'सफल मिलान'
+                        : 'Confirmed Match'}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Bottom Footer Bar */}
+                <div className="pt-4 border-t border-white/20 flex flex-wrap items-center justify-between gap-3 text-xs text-white/85">
+                  <div className="flex items-center gap-2 font-mono">
+                    <Clock className="w-3.5 h-3.5" />
+                    <span>
+                      {isHi ? 'रिकॉर्ड आईडी' : 'Event Ref'}: {selectedEvent.id.slice(0, 12)}
+                    </span>
+                  </div>
+                  <span className="px-3 py-1 rounded-full bg-white/15 text-[11px] font-semibold">
+                    {isHi ? 'रियल-टाइम गेट सिंक सक्रिय' : 'Real-Time Gate Sync Active'}
+                  </span>
+                </div>
+              </motion.div>
+            ) : (
+              <div className="flex-1 flex flex-col items-center justify-center text-center py-12 text-white/80">
+                <DoorClosed className="w-10 h-10 mb-3 opacity-70" />
+                <div className="text-sm font-bold">
+                  {isHi ? 'कोई सत्यापन चयनित नहीं' : 'No Verification Selected'}
+                </div>
+                <p className="text-xs text-white/70 mt-1 max-w-xs">
+                  {isHi
+                    ? 'विवरण देखने के लिए बाईं सूची से किसी भी फेस सत्यापन रिकॉर्ड को चुनें।'
+                    : 'Select a face verification record from the left activity list to inspect gate details.'}
+                </p>
+              </div>
+            )}
+          </AnimatePresence>
         </div>
       </div>
     </div>

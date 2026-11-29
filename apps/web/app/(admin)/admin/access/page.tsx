@@ -33,7 +33,7 @@ export default function AccessManagementPage() {
           </p>
         </div>
 
-        <button className="px-4 py-2 rounded-full text-xs font-medium bg-[#2F5BFF] text-white hover:bg-[#254EDB] transition-colors shadow-xs">
+        <button className="px-4 py-2 rounded-full text-xs font-medium bg-[#6750E8] text-white hover:bg-[#5641D6] transition-colors shadow-xs">
           Invite administrator
         </button>
       </div>
@@ -44,7 +44,7 @@ export default function AccessManagementPage() {
           onClick={() => setActiveTab('admins')}
           className={`px-4 py-1.5 rounded-full transition-colors ${
             activeTab === 'admins'
-              ? 'bg-[#2F5BFF] text-white shadow-xs font-semibold'
+              ? 'bg-[#6750E8] text-white shadow-xs font-semibold'
               : 'hover:text-slate-900 text-slate-600'
           }`}
         >
@@ -54,7 +54,7 @@ export default function AccessManagementPage() {
           onClick={() => setActiveTab('roles')}
           className={`px-4 py-1.5 rounded-full transition-colors ${
             activeTab === 'roles'
-              ? 'bg-[#2F5BFF] text-white shadow-xs font-semibold'
+              ? 'bg-[#6750E8] text-white shadow-xs font-semibold'
               : 'hover:text-slate-900 text-slate-600'
           }`}
         >
@@ -71,16 +71,16 @@ export default function AccessManagementPage() {
             placeholder="Search administrators"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:border-[#2F5BFF]"
+            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:border-[#6750E8]"
           />
         </div>
-        <select className="px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-700 focus:outline-hidden focus:border-[#2F5BFF]">
+        <select className="px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-700 focus:outline-hidden focus:border-[#6750E8]">
           <option value="">Role</option>
           <option value="Super Admin">Super Administrator</option>
           <option value="Admin">Administrator</option>
           <option value="Auditor">Auditor</option>
         </select>
-        <select className="px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-700 focus:outline-hidden focus:border-[#2F5BFF]">
+        <select className="px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-700 focus:outline-hidden focus:border-[#6750E8]">
           <option value="">Status</option>
           <option value="Active">Active</option>
           <option value="Suspended">Suspended</option>
@@ -88,7 +88,7 @@ export default function AccessManagementPage() {
       </div>
 
       {/* Table Container */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+      <div className="bg-white rounded-2xl border border-[#ECEAF6] shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
@@ -106,7 +106,7 @@ export default function AccessManagementPage() {
               <tr>
                 <td colSpan={7} className="py-20 text-center">
                   <div className="flex flex-col items-center justify-center">
-                    <div className="w-12 h-12 rounded-2xl bg-[#EBF0FF] text-[#2F5BFF] flex items-center justify-center mb-3">
+                    <div className="w-12 h-12 rounded-2xl bg-[#F1EEFE] text-[#6750E8] flex items-center justify-center mb-3">
                       <UserCog className="w-6 h-6" />
                     </div>
                     <h3 className="text-base font-bold text-slate-900 mb-1">No administrators listed</h3>
@@ -115,7 +115,7 @@ export default function AccessManagementPage() {
                     </p>
                     <button
                       onClick={() => setActiveTab('roles')}
-                      className="px-4 py-2 rounded-full text-xs font-medium bg-[#2F5BFF] text-white hover:bg-[#254EDB] transition-colors shadow-xs"
+                      className="px-4 py-2 rounded-full text-xs font-medium bg-[#6750E8] text-white hover:bg-[#5641D6] transition-colors shadow-xs"
                     >
                       View roles and permissions
                     </button>

@@ -159,15 +159,15 @@ export default function ReportsAndAnalyticsPage() {
           type="button"
           onClick={handleRefresh}
           disabled={refreshing}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-slate-200 hover:border-[#2F5BFF] text-xs font-semibold text-slate-700 cursor-pointer self-start"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-slate-200 hover:border-[#6750E8] text-xs font-semibold text-slate-700 cursor-pointer self-start"
         >
-          <RefreshCw className={`w-3.5 h-3.5 text-[#2F5BFF] ${refreshing ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`w-3.5 h-3.5 text-[#6750E8] ${refreshing ? 'animate-spin' : ''}`} />
           <span>Sync Telemetry</span>
         </button>
       </div>
 
       {/* Tabs */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-slate-200/80 pb-3">
+      <div className="flex flex-wrap items-center gap-2 border-b border-[#ECEAF6] pb-3">
         {[
           { id: 'builder' as const, label: 'Report builder', icon: FileText },
           { id: 'guard' as const, label: 'Guard performance', icon: ShieldCheck },
@@ -188,7 +188,7 @@ export default function ReportsAndAnalyticsPage() {
               }}
               className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                 active
-                  ? 'bg-[#2F5BFF] text-white shadow-xs'
+                  ? 'bg-[#6750E8] text-white shadow-xs'
                   : 'text-slate-600 hover:bg-white hover:text-slate-900'
               }`}
             >
@@ -200,7 +200,7 @@ export default function ReportsAndAnalyticsPage() {
       </div>
 
       {/* Generate a Report Card */}
-      <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-xs space-y-6">
+      <div className="bg-white rounded-2xl p-6 sm:p-8 border border-[#ECEAF6] shadow-xs space-y-6">
         <h2 className="text-base font-bold text-slate-900">Generate a report</h2>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 text-xs">
@@ -209,7 +209,7 @@ export default function ReportsAndAnalyticsPage() {
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value as ReportCategory)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-800 focus:outline-none focus:border-[#2F5BFF]"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-800 focus:outline-none focus:border-[#6750E8]"
             >
               <option value="Institutional overview">Institutional overview</option>
               <option value="Guard performance">Guard performance</option>
@@ -222,7 +222,7 @@ export default function ReportsAndAnalyticsPage() {
             <select
               value={dateRange}
               onChange={(e) => setDateRange(e.target.value as DateRangeOption)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-800 focus:outline-none focus:border-[#2F5BFF]"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-800 focus:outline-none focus:border-[#6750E8]"
             >
               <option value="Today">Today</option>
               <option value="Last 7 days">Last 7 days</option>
@@ -236,7 +236,7 @@ export default function ReportsAndAnalyticsPage() {
             <select
               value={gateFilter}
               onChange={(e) => setGateFilter(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-800 focus:outline-none focus:border-[#2F5BFF]"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-800 focus:outline-none focus:border-[#6750E8]"
             >
               <option value="ALL">All gates</option>
               <option value="GATE-01">GATE-01</option>
@@ -249,7 +249,7 @@ export default function ReportsAndAnalyticsPage() {
             <select
               value={guardFilter}
               onChange={(e) => setGuardFilter(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-800 focus:outline-none focus:border-[#2F5BFF]"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-800 focus:outline-none focus:border-[#6750E8]"
             >
               <option value="ALL">All guards</option>
               {guards.map((g) => (
@@ -266,7 +266,7 @@ export default function ReportsAndAnalyticsPage() {
             <button
               type="button"
               onClick={handleGenerateReport}
-              className="px-5 py-2.5 rounded-full text-xs font-semibold bg-[#2F5BFF] text-white hover:bg-[#254EDB] transition-colors shadow-xs cursor-pointer"
+              className="px-5 py-2.5 rounded-full text-xs font-semibold bg-[#6750E8] text-white hover:bg-[#5641D6] transition-colors shadow-xs cursor-pointer"
             >
               Generate report
             </button>
@@ -287,7 +287,7 @@ export default function ReportsAndAnalyticsPage() {
             </button>
           </div>
           {generatedAt && (
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2F5BFF]">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#6750E8]">
               <CheckCircle2 className="w-4 h-4" />
               Report generated at {generatedAt}
             </span>
@@ -295,15 +295,15 @@ export default function ReportsAndAnalyticsPage() {
         </div>
 
         {duplicateNotice && (
-          <div className="p-3.5 rounded-xl bg-[#EEF2FF] border border-[#2F5BFF]/20 text-xs font-medium text-[#1E3A8A] flex items-center gap-2">
-            <AlertTriangle className="w-4 h-4 text-[#2F5BFF] shrink-0" />
+          <div className="p-3.5 rounded-xl bg-[#F1EEFE] border border-[#6750E8]/20 text-xs font-medium text-[#1E3A8A] flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4 text-[#6750E8] shrink-0" />
             <span>{duplicateNotice}</span>
           </div>
         )}
       </div>
 
       {/* Live Generated Report Preview Table */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+      <div className="bg-white rounded-2xl border border-[#ECEAF6] shadow-xs overflow-hidden">
         <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
           <h3 className="text-sm font-bold text-slate-900">
             {category} ({reportRows.length} rows)
@@ -332,7 +332,7 @@ export default function ReportsAndAnalyticsPage() {
                   <tr key={idx} className="hover:bg-slate-50/70">
                     <td className="py-3 px-4 font-semibold text-slate-900">{row.col1}</td>
                     <td className="py-3 px-4 font-mono text-slate-600">{row.col2}</td>
-                    <td className="py-3 px-4 font-mono text-[#2F5BFF] font-semibold">{row.col3}</td>
+                    <td className="py-3 px-4 font-mono text-[#6750E8] font-semibold">{row.col3}</td>
                     <td className="py-3 px-4 font-mono text-slate-600">{row.col4}</td>
                   </tr>
                 ))

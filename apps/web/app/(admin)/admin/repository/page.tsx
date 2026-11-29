@@ -102,9 +102,9 @@ export default function PhotographLibraryPage() {
           <button
             type="button"
             onClick={() => liveSync.refreshAdminState()}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:border-[#2F5BFF] cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:border-[#6750E8] cursor-pointer"
           >
-            <RefreshCw className="w-3.5 h-3.5 text-[#2F5BFF]" />
+            <RefreshCw className="w-3.5 h-3.5 text-[#6750E8]" />
             <span>Sync</span>
           </button>
           <button
@@ -115,7 +115,7 @@ export default function PhotographLibraryPage() {
               setQualityMsg(null);
               setModalOpen(true);
             }}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold bg-[#2F5BFF] text-white hover:bg-[#254EDB] transition-colors shadow-xs cursor-pointer"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold bg-[#6750E8] text-white hover:bg-[#5641D6] transition-colors shadow-xs cursor-pointer"
           >
             <Upload className="w-3.5 h-3.5" />
             <span>Upload photograph</span>
@@ -124,7 +124,7 @@ export default function PhotographLibraryPage() {
       </div>
 
       {toast && (
-        <div className="p-3.5 rounded-xl bg-[#EEF2FF] border border-[#2F5BFF]/20 text-xs font-semibold text-[#2F5BFF] flex items-center justify-between">
+        <div className="p-3.5 rounded-xl bg-[#F1EEFE] border border-[#6750E8]/20 text-xs font-semibold text-[#6750E8] flex items-center justify-between">
           <span className="inline-flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4" />
             {toast}
@@ -137,19 +137,19 @@ export default function PhotographLibraryPage() {
 
       {/* Stat Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
+        <div className="bg-white rounded-2xl p-5 border border-[#ECEAF6] shadow-xs">
           <span className="text-xs font-medium text-slate-600">Total photographs</span>
           <div className="mt-2 text-2xl font-bold text-slate-900">{peopleWithPhotos.length}</div>
         </div>
-        <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
+        <div className="bg-white rounded-2xl p-5 border border-[#ECEAF6] shadow-xs">
           <span className="text-xs font-medium text-slate-600">Enrollment-ready</span>
-          <div className="mt-2 text-2xl font-bold text-[#2F5BFF]">{completedCount}</div>
+          <div className="mt-2 text-2xl font-bold text-[#6750E8]">{completedCount}</div>
         </div>
-        <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
+        <div className="bg-white rounded-2xl p-5 border border-[#ECEAF6] shadow-xs">
           <span className="text-xs font-medium text-slate-600">Failed enrollment</span>
           <div className="mt-2 text-2xl font-bold text-[#C93338]">{failedCount}</div>
         </div>
-        <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
+        <div className="bg-white rounded-2xl p-5 border border-[#ECEAF6] shadow-xs">
           <span className="text-xs font-medium text-slate-600">Missing photo</span>
           <div className="mt-2 text-2xl font-bold text-slate-700">{unassignedCount}</div>
         </div>
@@ -164,7 +164,7 @@ export default function PhotographLibraryPage() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by name, person ID, or department..."
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-[#2F5BFF]"
+            className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-[#6750E8]"
           />
         </div>
         <select
@@ -181,7 +181,7 @@ export default function PhotographLibraryPage() {
       </div>
 
       {/* Table */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+      <div className="bg-white rounded-2xl border border-[#ECEAF6] shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
@@ -218,7 +218,7 @@ export default function PhotographLibraryPage() {
                       <span
                         className={`inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold ${
                           p.enrollment_status === 'COMPLETED'
-                            ? 'bg-[#EEF2FF] text-[#2F5BFF]'
+                            ? 'bg-[#F1EEFE] text-[#6750E8]'
                             : 'bg-rose-50 text-rose-700'
                         }`}
                       >
@@ -271,7 +271,7 @@ export default function PhotographLibraryPage() {
                 accept="image/jpeg,image/png,image/webp"
                 onChange={handleFileChange}
                 required
-                className="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-[#EEF2FF] file:text-[#2F5BFF] file:font-semibold cursor-pointer"
+                className="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-[#F1EEFE] file:text-[#6750E8] file:font-semibold cursor-pointer"
               />
             </div>
 
@@ -287,7 +287,7 @@ export default function PhotographLibraryPage() {
 
             {qualityMsg && (
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-700 flex items-start gap-2">
-                <AlertTriangle className="w-4 h-4 text-[#2F5BFF] shrink-0 mt-0.5" />
+                <AlertTriangle className="w-4 h-4 text-[#6750E8] shrink-0 mt-0.5" />
                 <span>{qualityMsg}</span>
               </div>
             )}
@@ -303,7 +303,7 @@ export default function PhotographLibraryPage() {
               <button
                 type="submit"
                 disabled={uploading || !selectedPersonId || !photoPreview}
-                className="px-5 py-2 rounded-full text-xs font-semibold bg-[#2F5BFF] text-white disabled:opacity-50 cursor-pointer"
+                className="px-5 py-2 rounded-full text-xs font-semibold bg-[#6750E8] text-white disabled:opacity-50 cursor-pointer"
               >
                 {uploading ? 'Uploading...' : 'Save Photograph'}
               </button>

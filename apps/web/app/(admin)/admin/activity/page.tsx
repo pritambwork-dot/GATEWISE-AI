@@ -54,14 +54,14 @@ export default function LiveOperationsPage() {
           disabled={isRefreshing}
           className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors shadow-xs w-fit"
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-[#2F5BFF]' : 'text-slate-500'}`} />
+          <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-[#6750E8]' : 'text-slate-500'}`} />
           <span>Refresh</span>
         </button>
       </div>
 
       {/* Blue Banner */}
-      <div className="bg-[#EBF0FF] border border-[#D0DEFF] text-[#1E3A8A] rounded-2xl p-4 text-xs flex items-center gap-3 shadow-2xs">
-        <Hexagon className="w-4 h-4 text-[#2F5BFF] shrink-0" />
+      <div className="bg-[#F1EEFE] border border-[#D0DEFF] text-[#1E3A8A] rounded-2xl p-4 text-xs flex items-center gap-3 shadow-2xs">
+        <Hexagon className="w-4 h-4 text-[#6750E8] shrink-0" />
         <p className="leading-relaxed">
           <strong>Last refreshed: {lastRefreshed}.</strong> This screen is not described as live unless the backend streams updates.
         </p>
@@ -73,7 +73,7 @@ export default function LiveOperationsPage() {
           onClick={() => setActiveTab('gates')}
           className={`px-4 py-1.5 rounded-full transition-colors ${
             activeTab === 'gates'
-              ? 'bg-[#2F5BFF] text-white shadow-xs font-semibold'
+              ? 'bg-[#6750E8] text-white shadow-xs font-semibold'
               : 'hover:text-slate-900 text-slate-600'
           }`}
         >
@@ -83,7 +83,7 @@ export default function LiveOperationsPage() {
           onClick={() => setActiveTab('guards')}
           className={`px-4 py-1.5 rounded-full transition-colors ${
             activeTab === 'guards'
-              ? 'bg-[#2F5BFF] text-white shadow-xs font-semibold'
+              ? 'bg-[#6750E8] text-white shadow-xs font-semibold'
               : 'hover:text-slate-900 text-slate-600'
           }`}
         >
@@ -94,7 +94,7 @@ export default function LiveOperationsPage() {
       {/* 7 Stat Cards Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Card 1: Online gates */}
-        <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between">
+        <div className="bg-white rounded-2xl p-5 border border-[#ECEAF6] shadow-xs flex flex-col justify-between">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-[#1FB36B]" />
             <span className="text-xs font-medium text-slate-700">Online gates</span>
@@ -111,7 +111,7 @@ export default function LiveOperationsPage() {
         </div>
 
         {/* Card 2: Offline gates */}
-        <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between">
+        <div className="bg-white rounded-2xl p-5 border border-[#ECEAF6] shadow-xs flex flex-col justify-between">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-[#C93338]" />
             <span className="text-xs font-medium text-slate-700">Offline gates</span>
@@ -128,9 +128,9 @@ export default function LiveOperationsPage() {
         </div>
 
         {/* Card 3: Active guards */}
-        <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between">
+        <div className="bg-white rounded-2xl p-5 border border-[#ECEAF6] shadow-xs flex flex-col justify-between">
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-[#2F5BFF]" />
+            <span className="w-2 h-2 rounded-full bg-[#6750E8]" />
             <span className="text-xs font-medium text-slate-700">Active guards</span>
           </div>
           <div className="my-3">
@@ -145,7 +145,7 @@ export default function LiveOperationsPage() {
         </div>
 
         {/* Card 4: Guards on break */}
-        <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between">
+        <div className="bg-white rounded-2xl p-5 border border-[#ECEAF6] shadow-xs flex flex-col justify-between">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-amber-500" />
             <span className="text-xs font-medium text-slate-700">Guards on break</span>
@@ -162,9 +162,9 @@ export default function LiveOperationsPage() {
         </div>
 
         {/* Card 5: Active sessions */}
-        <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between">
+        <div className="bg-white rounded-2xl p-5 border border-[#ECEAF6] shadow-xs flex flex-col justify-between">
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-[#2F5BFF]" />
+            <span className="w-2 h-2 rounded-full bg-[#6750E8]" />
             <span className="text-xs font-medium text-slate-700">Active sessions</span>
           </div>
           <div className="my-3">
@@ -179,7 +179,7 @@ export default function LiveOperationsPage() {
         </div>
 
         {/* Card 6: Pending reviews */}
-        <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between">
+        <div className="bg-white rounded-2xl p-5 border border-[#ECEAF6] shadow-xs flex flex-col justify-between">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-amber-500" />
             <span className="text-xs font-medium text-slate-700">Pending reviews</span>
@@ -196,7 +196,7 @@ export default function LiveOperationsPage() {
         </div>
 
         {/* Card 7: Latest scan activity */}
-        <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between">
+        <div className="bg-white rounded-2xl p-5 border border-[#ECEAF6] shadow-xs flex flex-col justify-between">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-slate-500" />
             <span className="text-xs font-medium text-slate-700">Latest scan activity</span>
@@ -222,14 +222,14 @@ export default function LiveOperationsPage() {
             placeholder={activeTab === 'gates' ? 'Search gates' : 'Search guard sessions'}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:border-[#2F5BFF]"
+            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:border-[#6750E8]"
           />
         </div>
 
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-700 focus:outline-hidden focus:border-[#2F5BFF]"
+          className="px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-700 focus:outline-hidden focus:border-[#6750E8]"
         >
           <option value="All">Status</option>
           <option value="Online">Online</option>
@@ -239,7 +239,7 @@ export default function LiveOperationsPage() {
         <select
           value={networkFilter}
           onChange={(e) => setNetworkFilter(e.target.value)}
-          className="px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-700 focus:outline-hidden focus:border-[#2F5BFF]"
+          className="px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-700 focus:outline-hidden focus:border-[#6750E8]"
         >
           <option value="All">Network</option>
           <option value="Stable">Stable</option>
@@ -248,7 +248,7 @@ export default function LiveOperationsPage() {
       </div>
 
       {/* Table Container */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+      <div className="bg-white rounded-2xl border border-[#ECEAF6] shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
@@ -267,7 +267,7 @@ export default function LiveOperationsPage() {
               <tr>
                 <td colSpan={8} className="py-20 text-center">
                   <div className="flex flex-col items-center justify-center">
-                    <div className="w-12 h-12 rounded-2xl bg-[#EBF0FF] text-[#2F5BFF] flex items-center justify-center mb-3">
+                    <div className="w-12 h-12 rounded-2xl bg-[#F1EEFE] text-[#6750E8] flex items-center justify-center mb-3">
                       <DoorClosed className="w-6 h-6" />
                     </div>
                     <h3 className="text-base font-bold text-slate-900 mb-1">No gates to monitor</h3>

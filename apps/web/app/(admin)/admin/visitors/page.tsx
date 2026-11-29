@@ -136,15 +136,15 @@ export default function VisitorManagementPage() {
           <button
             type="button"
             onClick={() => liveSync.refreshAdminState()}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:border-[#2F5BFF] cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:border-[#6750E8] cursor-pointer"
           >
-            <RefreshCw className="w-3.5 h-3.5 text-[#2F5BFF]" />
+            <RefreshCw className="w-3.5 h-3.5 text-[#6750E8]" />
             <span>Sync</span>
           </button>
           <button
             type="button"
             onClick={() => setModalOpen(true)}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold bg-[#2F5BFF] text-white hover:bg-[#254EDB] transition-colors shadow-xs cursor-pointer"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold bg-[#6750E8] text-white hover:bg-[#5641D6] transition-colors shadow-xs cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Register visitor</span>
@@ -153,7 +153,7 @@ export default function VisitorManagementPage() {
       </div>
 
       {notice && (
-        <div className="p-3.5 rounded-xl bg-[#EEF2FF] border border-[#2F5BFF]/20 text-xs font-semibold text-[#2F5BFF] flex items-center justify-between">
+        <div className="p-3.5 rounded-xl bg-[#F1EEFE] border border-[#6750E8]/20 text-xs font-semibold text-[#6750E8] flex items-center justify-between">
           <span className="inline-flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4" />
             {notice}
@@ -172,12 +172,12 @@ export default function VisitorManagementPage() {
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder="Search visitors by name, phone, or organization..."
-          className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-[#2F5BFF]"
+          className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-[#6750E8]"
         />
       </div>
 
       {/* Visitors Table */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+      <div className="bg-white rounded-2xl border border-[#ECEAF6] shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
@@ -205,7 +205,7 @@ export default function VisitorManagementPage() {
                     <td className="py-3 px-4 text-slate-600">{v.department || '—'}</td>
                     <td className="py-3 px-4 text-slate-600">{v.registration_notes || '—'}</td>
                     <td className="py-3 px-4">
-                      <span className="inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#EEF2FF] text-[#2F5BFF]">
+                      <span className="inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#F1EEFE] text-[#6750E8]">
                         {v.account_status}
                       </span>
                     </td>
@@ -282,15 +282,15 @@ export default function VisitorManagementPage() {
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
                 onChange={handlePhotoUpload}
-                className="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:bg-[#EEF2FF] file:text-[#2F5BFF] file:font-semibold"
+                className="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:bg-[#F1EEFE] file:text-[#6750E8] file:font-semibold"
               />
               {photoLoading && (
-                <p className="mt-1.5 text-[11px] text-[#2F5BFF] font-medium">Validating facial photograph...</p>
+                <p className="mt-1.5 text-[11px] text-[#6750E8] font-medium">Validating facial photograph...</p>
               )}
               {photoPreview && !photoError && (
                 <div className="mt-2 flex items-center gap-2">
                   <img src={photoPreview} alt="Visitor preview" className="w-12 h-12 rounded-lg object-cover border border-slate-200" />
-                  <span className="text-[11px] text-[#2F5BFF] font-semibold">Photograph ready for upload</span>
+                  <span className="text-[11px] text-[#6750E8] font-semibold">Photograph ready for upload</span>
                 </div>
               )}
               {photoError && (
@@ -309,7 +309,7 @@ export default function VisitorManagementPage() {
               <button
                 type="submit"
                 disabled={submitting || photoLoading || !fullName.trim() || !photoPreview || !faceEmbedding}
-                className="px-5 py-2 rounded-full font-semibold bg-[#2F5BFF] text-white disabled:opacity-50 cursor-pointer"
+                className="px-5 py-2 rounded-full font-semibold bg-[#6750E8] text-white disabled:opacity-50 cursor-pointer"
               >
                 {submitting ? 'Uploading & Registering...' : 'Register Visitor'}
               </button>
