@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { liveSync } from '@/lib/services/live-sync';
 import { extractFaceDescriptorFromFile } from '@/lib/biometrics';
+import { classifySceneWithViTNonBlocking } from '@/lib/vit-vision';
 import { RegisteredPerson } from '@/types';
 
 export default function VisitorManagementPage() {
@@ -102,6 +103,8 @@ export default function VisitorManagementPage() {
         valid_until: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
       });
       setNotice(`Visitor "${fullName.trim()}" registered with photograph and synced to central database.`);
+      // Non-blocking Google ViT scene/attribute classification (never blocks registration)
+      void classifySceneWithViTNonBlocking(photoPreview);
       setModalOpen(false);
       setFullName('');
       setPhone('');

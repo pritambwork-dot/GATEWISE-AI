@@ -266,12 +266,22 @@ export async function extractFaceDescriptorFromDataUrl(
   );
 
   let finalDataUrl = dataUrl;
-  if (width > 720 || height > 720 || dataUrl.length > 600_000) {
-    try {
-      finalDataUrl = workCanvas.toDataURL('image/jpeg', 0.85);
-    } catch {
-      finalDataUrl = dataUrl;
+  try {
+    const outMax = 640;
+    const outScale = Math.min(outMax / width, outMax / height, 1);
+    const outCanvas = document.createElement('canvas');
+    outCanvas.width = Math.max(48, Math.round(width * outScale));
+    outCanvas.height = Math.max(48, Math.round(height * outScale));
+    const outCtx = outCanvas.getContext('2d');
+    if (outCtx) {
+      outCtx.drawImage(img, 0, 0, outCanvas.width, outCanvas.height);
+      const webpUrl = outCanvas.toDataURL('image/webp', 0.8);
+      finalDataUrl = webpUrl.startsWith('data:image/webp')
+        ? webpUrl
+        : outCanvas.toDataURL('image/jpeg', 0.82);
     }
+  } catch {
+    finalDataUrl = dataUrl;
   }
 
   return {
