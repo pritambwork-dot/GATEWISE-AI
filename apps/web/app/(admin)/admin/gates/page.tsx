@@ -54,6 +54,26 @@ export default function GatesPage() {
     return Array.from(set).sort();
   }, [verifiedFaceEvents]);
 
+  const gateCounts = useMemo(() => {
+    const map: Record<string, number> = {};
+    gateOptions.forEach((g) => {
+      map[g] = 0;
+    });
+    verifiedFaceEvents.forEach((ev) => {
+      const g = ev.gate_id || 'GATE-01';
+      map[g] = (map[g] || 0) + 1;
+    });
+    return map;
+  }, [gateOptions, verifiedFaceEvents]);
+
+  const todaysCount = useMemo(() => {
+    const todayStr = new Date().toDateString();
+    return verifiedFaceEvents.filter((ev) => {
+      if (!ev.timestamp) return false;
+      return new Date(ev.timestamp).toDateString() === todayStr;
+    }).length;
+  }, [verifiedFaceEvents]);
+
   const filteredEvents = useMemo(() => {
     return verifiedFaceEvents.filter((ev) => {
       if (gateFilter !== 'ALL' && ev.gate_id !== gateFilter) return false;
@@ -101,6 +121,49 @@ export default function GatesPage() {
           <RefreshCw className={`w-3.5 h-3.5 text-[#2F5BFF] ${refreshing ? 'animate-spin' : ''}`} />
           <span>Refresh</span>
         </button>
+      </div>
+
+      {/* Real-Data Metric Cards (0 when empty, never blank) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
+          <span className="text-xs font-medium text-slate-600">Total Gates</span>
+          <div className="mt-2 text-2xl font-bold text-slate-900">{gateOptions.length}</div>
+        </div>
+        <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
+          <span className="text-xs font-medium text-slate-600">Active Gates</span>
+          <div className="mt-2 text-2xl font-bold text-[#2F5BFF]">{gateOptions.length}</div>
+        </div>
+        <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
+          <span className="text-xs font-medium text-slate-600">Total Successful Verifications</span>
+          <div className="mt-2 text-2xl font-bold text-slate-900">{verifiedFaceEvents.length}</div>
+        </div>
+        <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
+          <span className="text-xs font-medium text-slate-600">Today&apos;s Verifications</span>
+          <div className="mt-2 text-2xl font-bold text-[#2F5BFF]">{todaysCount}</div>
+        </div>
+      </div>
+
+      {/* Gate-Wise Activity Breakdown */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        {gateOptions.map((g) => (
+          <button
+            key={g}
+            type="button"
+            onClick={() => setGateFilter(gateFilter === g ? 'ALL' : g)}
+            className={`text-left p-4 rounded-2xl border transition-all cursor-pointer ${
+              gateFilter === g
+                ? 'bg-[#EEF2FF] border-[#2F5BFF]'
+                : 'bg-white border-slate-200/80 hover:border-[#2F5BFF]/50'
+            }`}
+          >
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-xs font-bold text-slate-900">{g}</span>
+              <span className="font-mono text-xs font-bold text-[#2F5BFF]">
+                {gateCounts[g] ?? 0} verified
+              </span>
+            </div>
+          </button>
+        ))}
       </div>
 
       {/* Filters */}
