@@ -54,6 +54,7 @@ function getNavGroups(t: Translations, language: 'en' | 'hi' = 'en', isSuperAdmi
           ],
         },
         { href: '/admin/verification', label: t.verificationCentre, icon: CheckCircle2, iconColor: 'text-[#14B8A6]' },
+        { href: '/admin/gates', label: t.gatesPerimeter, icon: DoorClosed, iconColor: 'text-[#0EA5E9]' },
         { href: '/admin/audit', label: t.cryptographicAudit, icon: FileText, iconColor: 'text-[#F59E0B]' },
       ],
     },
@@ -74,7 +75,6 @@ function getNavGroups(t: Translations, language: 'en' | 'hi' = 'en', isSuperAdmi
       title: t.navArchitecture,
       items: [
         { href: '/admin/access', label: t.accessControl, icon: UserCog, iconColor: 'text-[#64748B]' },
-        { href: '/admin/gates', label: t.gatesPerimeter, icon: DoorClosed, iconColor: 'text-[#0EA5E9]' },
         { href: '/admin/notifications', label: t.notifications, icon: Bell, iconColor: 'text-[#EAB308]' },
         { href: '/admin/integrations', label: t.edgeIntegrations, icon: Plug, iconColor: 'text-[#A855F7]' },
         {
@@ -390,7 +390,7 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
     if (pathname.startsWith('/admin/analytics')) return { section: t.navIdentity, page: t.reportsAnalytics };
     if (pathname.startsWith('/admin/notifications')) return { section: t.navArchitecture, page: t.notifications };
     if (pathname.startsWith('/admin/access')) return { section: t.navArchitecture, page: t.accessControl };
-    if (pathname.startsWith('/admin/gates')) return { section: t.navArchitecture, page: t.gatesPerimeter };
+    if (pathname.startsWith('/admin/gates')) return { section: t.navOperations, page: t.gatesPerimeter };
     if (pathname.startsWith('/admin/integrations')) return { section: t.navArchitecture, page: t.edgeIntegrations };
     if (pathname.startsWith('/admin/settings'))
       return {
@@ -408,9 +408,7 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
     { href: '/admin/guards', label: language === 'hi' ? 'गार्ड्स' : 'Guards' },
     { href: '/admin/people', label: language === 'hi' ? 'रजिस्ट्री' : 'Registry' },
     { href: '/admin/visitors', label: language === 'hi' ? 'आगंतुक' : 'Visitors' },
-    isSuperAdmin
-      ? { href: '/admin/gates', label: language === 'hi' ? 'गेट्स' : 'Gates' }
-      : { href: '/admin/audit', label: language === 'hi' ? 'ऑडिट' : 'Audit' },
+    { href: '/admin/gates', label: language === 'hi' ? 'गेट्स' : 'Gates' },
   ];
 
   const isPrimaryActive = primaryNavItems.some((item) =>
