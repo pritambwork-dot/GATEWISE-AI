@@ -1,23 +1,55 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import {
-  ShieldCheck,
   Hexagon,
-  FileText,
-  ArrowLeft,
-  Camera,
-  CheckCircle2,
-  AlertOctagon,
-  Clock,
-  User,
-  ExternalLink,
-  ShieldAlert
+  RefreshCw,
 } from 'lucide-react';
+import { liveSync } from '@/lib/services/live-sync';
 
 export default function VerificationEventPage() {
-  const [activeTab, setActiveTab] = useState<'event' | 'list'>('event');
+  const [people, setPeople] = useState(() => liveSync.getPersons());
+  const [requests, setRequests] = useState(() => liveSync.getRegistrationRequests());
+  const [events, setEvents] = useState(() => liveSync.getEvents());
+  const [refreshing, setRefreshing] = useState(false);
+
+  useEffect(() => {
+    const sync = () => {
+      setPeople([...liveSync.getPersons()]);
+      setRequests([...liveSync.getRegistrationRequests()]);
+      setEvents([...liveSync.getEvents()]);
+    };
+    sync();
+    const unsub = liveSync.subscribe(sync);
+    liveSync.refreshAdminState().catch(() => {});
+    return () => unsub();
+  }, []);
+
+  const photoMetrics = useMemo(() => {
+    const withPhotos = people.filter((p) => Boolean(p.photo_url));
+    const total = withPhotos.length;
+    const pending = requests.filter((r) => r.status === 'PENDING_APPROVAL').length;
+    const approved = withPhotos.filter((p) => p.enrollment_status === 'COMPLETED').length;
+    const rejected =
+      withPhotos.filter((p) => p.enrollment_status === 'FAILED').length +
+      requests.filter((r) => r.status === 'REJECTED').length;
+    const todayStr = new Date().toDateString();
+    const reviewedToday = requests.filter(
+      (r) =>
+        (r.status === 'APPROVED' || r.status === 'REJECTED') &&
+        r.submitted_at &&
+        new Date(r.submitted_at).toDateString() === todayStr,
+    ).length;
+    return { total, pending, approved, rejected, reviewedToday };
+  }, [people, requests]);
+
+  const outcomeCounts = useMemo(() => {
+    const permitted = events.filter((e) => String(e.outcome || '').includes('VERIFIED')).length;
+    const denied = events.filter((e) => String(e.outcome || '').includes('DENIED')).length;
+    const pending = requests.filter((r) => r.status === 'PENDING_APPROVAL').length;
+    return { permitted, denied, pending };
+  }, [events, requests]);
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
@@ -50,12 +82,48 @@ export default function VerificationEventPage() {
           >
             Audit history
           </Link>
-          <Link
-            href="/admin/activity"
-            className="px-4 py-2 rounded-full text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors shadow-xs"
+          <button
+            type="button"
+            onClick={async () => {
+              setRefreshing(true);
+              try {
+                await liveSync.refreshAdminState();
+              } finally {
+                setRefreshing(false);
+              }
+            }}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:border-[#2F5BFF] transition-colors shadow-xs cursor-pointer"
           >
-            Back to events
-          </Link>
+            <RefreshCw className={`w-3.5 h-3.5 text-[#2F5BFF] ${refreshing ? 'animate-spin' : ''}`} />
+            <span>Refresh</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Photograph Review Metrics */}
+      <div className="space-y-3">
+        <h2 className="text-sm font-bold text-slate-900">Photograph Review Metrics</h2>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+          <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
+            <span className="text-xs font-medium text-slate-600">Total Photographs</span>
+            <div className="mt-1.5 text-2xl font-bold text-slate-900">{photoMetrics.total}</div>
+          </div>
+          <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
+            <span className="text-xs font-medium text-slate-600">Pending Review</span>
+            <div className="mt-1.5 text-2xl font-bold text-amber-600">{photoMetrics.pending}</div>
+          </div>
+          <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
+            <span className="text-xs font-medium text-slate-600">Approved</span>
+            <div className="mt-1.5 text-2xl font-bold text-[#2F5BFF]">{photoMetrics.approved}</div>
+          </div>
+          <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
+            <span className="text-xs font-medium text-slate-600">Rejected</span>
+            <div className="mt-1.5 text-2xl font-bold text-[#C93338]">{photoMetrics.rejected}</div>
+          </div>
+          <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
+            <span className="text-xs font-medium text-slate-600">Reviewed Today</span>
+            <div className="mt-1.5 text-2xl font-bold text-slate-900">{photoMetrics.reviewedToday}</div>
+          </div>
         </div>
       </div>
 
@@ -73,19 +141,13 @@ export default function VerificationEventPage() {
         <div className="w-full h-3 bg-slate-100 rounded-full overflow-hidden" />
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-600">
           <span className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-[#1FB36B]" /> Permitted · —
+            <span className="w-2 h-2 rounded-full bg-[#2F5BFF]" /> Permitted · {outcomeCounts.permitted}
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-[#C93338]" /> Denied · —
+            <span className="w-2 h-2 rounded-full bg-[#C93338]" /> Denied · {outcomeCounts.denied}
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-[#2F5BFF]" /> Referred · —
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-amber-500" /> Pending · —
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-slate-400" /> Failed or unavailable · —
+            <span className="w-2 h-2 rounded-full bg-amber-500" /> Pending · {outcomeCounts.pending}
           </span>
         </div>
       </div>
