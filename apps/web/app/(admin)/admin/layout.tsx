@@ -42,7 +42,6 @@ function getNavGroups(t: Translations, language: 'en' | 'hi' = 'en', isSuperAdmi
       title: t.navOperations,
       items: [
         { href: '/admin', label: t.overview, icon: LayoutGrid, iconColor: 'text-[#2F5BFF]' },
-        { href: '/admin/activity', label: t.liveOperations, icon: Activity, iconColor: 'text-[#10B981]', badge: 'LIVE' },
         {
           href: '/admin/guards',
           label: t.securityGuards,
@@ -63,17 +62,6 @@ function getNavGroups(t: Translations, language: 'en' | 'hi' = 'en', isSuperAdmi
       items: [
         { href: '/admin/people', label: t.identityRegistry, icon: Users, iconColor: 'text-[#8B5CF6]' },
         { href: '/admin/repository', label: t.photoLibrary, icon: ImageIcon, iconColor: 'text-[#EC4899]' },
-        {
-          href: '/admin/enrollment',
-          label: t.registrations,
-          icon: Plus,
-          iconColor: 'text-[#06B6D4]',
-          subItems: [
-            { href: '/admin/enrollment?tab=bulk', label: t.bulkImport, paramTab: 'bulk' },
-            { href: '/admin/enrollment?tab=approvals', label: t.approvalQueue, paramTab: 'approvals' },
-            { href: '/admin/enrollment?tab=model', label: t.modelEnrollment, paramTab: 'model' },
-          ],
-        },
         { href: '/admin/visitors', label: t.visitorPasses, icon: UserCheck, iconColor: 'text-[#10B981]' },
         { href: '/admin/vehicles', label: t.campusVehicles, icon: Car, iconColor: 'text-[#F97316]' },
         { href: '/admin/analytics', label: t.reportsAnalytics, icon: BarChart3, iconColor: 'text-[#3B82F6]' },
