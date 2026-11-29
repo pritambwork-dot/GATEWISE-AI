@@ -9,9 +9,12 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { liveSync } from '@/lib/services/live-sync';
+import { useLanguage } from '@/lib/contexts/language-context';
 import { VerificationEvent } from '@/types';
 
 export default function GatesPage() {
+  const { language } = useLanguage();
+  const isHi = language === 'hi';
   const [events, setEvents] = useState<VerificationEvent[]>(() => liveSync.getEvents());
   const [searchQuery, setSearchQuery] = useState('');
   const [gateFilter, setGateFilter] = useState<string>('ALL');
@@ -104,11 +107,13 @@ export default function GatesPage() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
-            Gates &amp; Perimeter
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#172B4D]">
+            {isHi ? 'गेट और परिधि' : 'Gates & Perimeter'}
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-1">
-            Gate-wise face verification records synced live from Guard Web App terminals.
+          <p className="text-xs sm:text-sm text-[#718096] mt-1">
+            {isHi
+              ? 'गार्ड वेब ऐप टर्मिनलों से लाइव सिंक किए गए गेट-वार फेस सत्यापन रिकॉर्ड।'
+              : 'Gate-wise face verification records synced live from Guard Web App terminals.'}
           </p>
         </div>
 
@@ -116,29 +121,29 @@ export default function GatesPage() {
           type="button"
           onClick={handleRefresh}
           disabled={refreshing}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:border-[#2F5BFF] transition-colors shadow-xs cursor-pointer self-start"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold bg-white border border-slate-200 text-[#172B4D] hover:border-[#2F5BFF] transition-colors shadow-[0_4px_20px_rgba(23,43,77,0.05)] cursor-pointer self-start"
         >
           <RefreshCw className={`w-3.5 h-3.5 text-[#2F5BFF] ${refreshing ? 'animate-spin' : ''}`} />
-          <span>Refresh</span>
+          <span>{isHi ? 'रीफ्रेश करें' : 'Refresh'}</span>
         </button>
       </div>
 
       {/* Real-Data Metric Cards (0 when empty, never blank) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
-          <span className="text-xs font-medium text-slate-600">Total Gates</span>
-          <div className="mt-2 text-2xl font-bold text-slate-900">{gateOptions.length}</div>
+        <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-[0_4px_20px_rgba(23,43,77,0.05)]">
+          <span className="text-xs font-medium text-[#718096]">{isHi ? 'कुल गेट' : 'Total Gates'}</span>
+          <div className="mt-2 text-2xl font-bold text-[#172B4D]">{gateOptions.length}</div>
         </div>
-        <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
-          <span className="text-xs font-medium text-slate-600">Active Gates</span>
+        <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-[0_4px_20px_rgba(23,43,77,0.05)]">
+          <span className="text-xs font-medium text-[#718096]">{isHi ? 'सक्रिय गेट' : 'Active Gates'}</span>
           <div className="mt-2 text-2xl font-bold text-[#2F5BFF]">{gateOptions.length}</div>
         </div>
-        <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
-          <span className="text-xs font-medium text-slate-600">Total Successful Verifications</span>
-          <div className="mt-2 text-2xl font-bold text-slate-900">{verifiedFaceEvents.length}</div>
+        <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-[0_4px_20px_rgba(23,43,77,0.05)]">
+          <span className="text-xs font-medium text-[#718096]">{isHi ? 'सफल सत्यापन' : 'Total Successful Verifications'}</span>
+          <div className="mt-2 text-2xl font-bold text-[#172B4D]">{verifiedFaceEvents.length}</div>
         </div>
-        <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
-          <span className="text-xs font-medium text-slate-600">Today&apos;s Verifications</span>
+        <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-[0_4px_20px_rgba(23,43,77,0.05)]">
+          <span className="text-xs font-medium text-[#718096]">{isHi ? 'आज के सत्यापन' : "Today's Verifications"}</span>
           <div className="mt-2 text-2xl font-bold text-[#2F5BFF]">{todaysCount}</div>
         </div>
       </div>

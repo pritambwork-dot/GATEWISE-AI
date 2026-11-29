@@ -7,8 +7,11 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { liveSync } from '@/lib/services/live-sync';
+import { useLanguage } from '@/lib/contexts/language-context';
 
 export default function VerificationEventPage() {
+  const { language } = useLanguage();
+  const isHi = language === 'hi';
   const [people, setPeople] = useState(() => liveSync.getPersons());
   const [requests, setRequests] = useState(() => liveSync.getRegistrationRequests());
   const [events, setEvents] = useState(() => liveSync.getEvents());
@@ -102,27 +105,29 @@ export default function VerificationEventPage() {
 
       {/* Photograph Review Metrics */}
       <div className="space-y-3">
-        <h2 className="text-sm font-bold text-slate-900">Photograph Review Metrics</h2>
+        <h2 className="text-sm font-bold text-[#172B4D]">
+          {isHi ? 'फोटो समीक्षा मेट्रिक्स' : 'Photograph Review Metrics'}
+        </h2>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-          <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
-            <span className="text-xs font-medium text-slate-600">Total Photographs</span>
-            <div className="mt-1.5 text-2xl font-bold text-slate-900">{photoMetrics.total}</div>
+          <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-[0_4px_20px_rgba(23,43,77,0.05)]">
+            <span className="text-xs font-medium text-[#718096]">{isHi ? 'कुल फोटो' : 'Total Photographs'}</span>
+            <div className="mt-1.5 text-2xl font-bold text-[#172B4D]">{photoMetrics.total}</div>
           </div>
-          <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
-            <span className="text-xs font-medium text-slate-600">Pending Review</span>
+          <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-[0_4px_20px_rgba(23,43,77,0.05)]">
+            <span className="text-xs font-medium text-[#718096]">{isHi ? 'समीक्षा लंबित' : 'Pending Review'}</span>
             <div className="mt-1.5 text-2xl font-bold text-amber-600">{photoMetrics.pending}</div>
           </div>
-          <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
-            <span className="text-xs font-medium text-slate-600">Approved</span>
+          <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-[0_4px_20px_rgba(23,43,77,0.05)]">
+            <span className="text-xs font-medium text-[#718096]">{isHi ? 'स्वीकृत' : 'Approved'}</span>
             <div className="mt-1.5 text-2xl font-bold text-[#2F5BFF]">{photoMetrics.approved}</div>
           </div>
-          <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
-            <span className="text-xs font-medium text-slate-600">Rejected</span>
+          <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-[0_4px_20px_rgba(23,43,77,0.05)]">
+            <span className="text-xs font-medium text-[#718096]">{isHi ? 'अस्वीकृत' : 'Rejected'}</span>
             <div className="mt-1.5 text-2xl font-bold text-[#C93338]">{photoMetrics.rejected}</div>
           </div>
-          <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
-            <span className="text-xs font-medium text-slate-600">Reviewed Today</span>
-            <div className="mt-1.5 text-2xl font-bold text-slate-900">{photoMetrics.reviewedToday}</div>
+          <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-[0_4px_20px_rgba(23,43,77,0.05)]">
+            <span className="text-xs font-medium text-[#718096]">{isHi ? 'आज समीक्षा किए गए' : 'Reviewed Today'}</span>
+            <div className="mt-1.5 text-2xl font-bold text-[#172B4D]">{photoMetrics.reviewedToday}</div>
           </div>
         </div>
       </div>
