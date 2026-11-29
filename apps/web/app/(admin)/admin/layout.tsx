@@ -36,8 +36,8 @@ interface NavGroup {
   items: NavItem[];
 }
 
-function getNavGroups(t: Translations, language: 'en' | 'hi' = 'en'): NavGroup[] {
-  return [
+function getNavGroups(t: Translations, language: 'en' | 'hi' = 'en', isSuperAdmin = false): NavGroup[] {
+  const groups: NavGroup[] = [
     {
       title: t.navOperations,
       items: [
@@ -79,7 +79,10 @@ function getNavGroups(t: Translations, language: 'en' | 'hi' = 'en'): NavGroup[]
         { href: '/admin/analytics', label: t.reportsAnalytics, icon: BarChart3, iconColor: 'text-[#3B82F6]' },
       ],
     },
-    {
+  ];
+
+  if (isSuperAdmin) {
+    groups.push({
       title: t.navArchitecture,
       items: [
         { href: '/admin/access', label: t.accessControl, icon: UserCog, iconColor: 'text-[#64748B]' },
@@ -97,8 +100,10 @@ function getNavGroups(t: Translations, language: 'en' | 'hi' = 'en'): NavGroup[]
           ],
         },
       ],
-    },
-  ];
+    });
+  }
+
+  return groups;
 }
 
 /* ── Apple Spring physics ─────────────────────────────────────── */
@@ -281,7 +286,9 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const { user, isLoading: authLoading, logout } = useAuth();
   const { language, setLanguage, t } = useLanguage();
-  const navGroups = getNavGroups(t, language);
+  const isSuperAdmin =
+    user?.role === 'SUPER_ADMIN' || user?.employee_id?.toLowerCase() === 'pritam';
+  const navGroups = getNavGroups(t, language, isSuperAdmin);
 
   const [collapsed, setCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
