@@ -419,19 +419,19 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
 
   return (
     <DesktopOnlyGate>
-      <div className="min-h-screen flex flex-col font-sans antialiased bg-[#F6F5FB] text-[#17182B] selection:bg-[#6750E8]/20">
+      <div className="min-h-screen flex flex-col font-sans antialiased bg-[#F8FAFC] text-[#172B4D] selection:bg-[#2F5BFF]/20">
 
         {/* ════════════════════════════════════════════════════════
             FINNOVA-INSPIRED FLOATING LIGHT TOP HEADER & PILL NAV
         ════════════════════════════════════════════════════════ */}
-        <header className="sticky top-0 z-30 bg-[#F6F5FB]/85 backdrop-blur-xl border-b border-[#ECEAF6]/70">
+        <header className="sticky top-0 z-30 bg-[#F8FAFC]/85 backdrop-blur-xl border-b border-[#E2E8F0]/70">
           <div className="max-w-[1440px] mx-auto px-4 sm:px-8 h-20 flex items-center justify-between gap-4">
             {/* Left: Mobile Drawer Trigger + Brand */}
             <div className="flex items-center gap-3 min-w-0 shrink-0">
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(true)}
-                className="p-2.5 rounded-full bg-white border border-[#ECEAF6] text-[#17182B] hover:border-[#6750E8]/30 lg:hidden cursor-pointer shadow-xs"
+                className="p-2.5 rounded-full bg-white border border-[#E2E8F0] text-[#172B4D] hover:border-[#2F5BFF]/30 lg:hidden cursor-pointer shadow-xs"
                 aria-label="Open menu"
               >
                 <Menu className="w-4 h-4" />
@@ -441,21 +441,21 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
                 <motion.div
                   whileHover={{ rotate: 4, scale: 1.05 }}
                   transition={{ type: 'spring', stiffness: 420, damping: 28 }}
-                  className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#6750E8] to-[#8875F5] flex items-center justify-center shadow-[0_8px_20px_rgba(103,80,232,0.28)] shrink-0"
+                  className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#2F5BFF] to-[#12B5A6] flex items-center justify-center shadow-[0_8px_20px_rgba(47,91,255,0.28)] shrink-0"
                 >
                   <LogoMark className="w-5 h-5 text-white" />
                 </motion.div>
 
                 <div className="flex flex-col min-w-0">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[15px] font-extrabold text-[#17182B] tracking-tight leading-none">
+                    <span className="text-[15px] font-extrabold text-[#172B4D] tracking-tight leading-none">
                       GATEWISE
                     </span>
-                    <span className="text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-[#6750E8]/10 text-[#6750E8] leading-none">
+                    <span className="text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-[#2F5BFF]/10 text-[#2F5BFF] leading-none">
                       AI
                     </span>
                   </div>
-                  <span className="text-[11px] font-medium text-[#74758A] truncate mt-0.5">
+                  <span className="text-[11px] font-medium text-[#64748B] truncate mt-0.5">
                     {t.consoleTitle}
                   </span>
                 </div>
@@ -465,7 +465,7 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
             {/* Center: FINNOVA Dark Navy Floating Pill Navigation */}
             <nav
               aria-label="Primary navigation"
-              className="hidden lg:flex items-center gap-1 bg-[#191A2E] rounded-full p-1.5 shadow-[0_14px_34px_rgba(25,26,46,0.16)]"
+              className="hidden lg:flex items-center gap-1 bg-[#0A0E1A] rounded-full p-1.5 shadow-[0_14px_34px_rgba(10,14,26,0.16)]"
             >
               {primaryNavItems.map((item) => {
                 const active = item.exact
@@ -484,7 +484,7 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
                       <motion.span
                         layoutId="finnova-nav-pill"
                         transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                        className="absolute inset-0 rounded-full bg-gradient-to-r from-[#6750E8] to-[#8875F5] shadow-[0_6px_18px_rgba(103,80,232,0.42)]"
+                        className="absolute inset-0 rounded-full bg-gradient-to-r from-[#2F5BFF] to-[#12B5A6] shadow-[0_6px_18px_rgba(47,91,255,0.42)]"
                       />
                     )}
                     <span className="relative z-10">{item.label}</span>
@@ -505,7 +505,7 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
                     <motion.span
                       layoutId="finnova-nav-pill"
                       transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                      className="absolute inset-0 rounded-full bg-gradient-to-r from-[#6750E8] to-[#8875F5] shadow-[0_6px_18px_rgba(103,80,232,0.42)]"
+                      className="absolute inset-0 rounded-full bg-gradient-to-r from-[#2F5BFF] to-[#12B5A6] shadow-[0_6px_18px_rgba(47,91,255,0.42)]"
                     />
                   )}
                   <span className="relative z-10">
@@ -525,11 +525,11 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: 6, scale: 0.98 }}
                       transition={{ duration: 0.16 }}
-                      className="absolute right-0 mt-3 w-72 bg-white rounded-[24px] border border-[#ECEAF6] shadow-[0_24px_60px_rgba(25,26,46,0.14)] p-3 z-50 space-y-3"
+                      className="absolute right-0 mt-3 w-72 bg-white rounded-[24px] border border-[#E2E8F0] shadow-[0_24px_60px_rgba(10,14,26,0.14)] p-3 z-50 space-y-3"
                     >
                       {navGroups.map((group) => (
                         <div key={group.title}>
-                          <div className="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-[0.1em] text-[#74758A]">
+                          <div className="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-[0.1em] text-[#64748B]">
                             {group.title}
                           </div>
                           <div className="space-y-0.5">
@@ -546,13 +546,13 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
                                   href={item.href}
                                   className={`flex items-center gap-2.5 px-3 py-2 rounded-2xl text-xs font-semibold transition-all ${
                                     active
-                                      ? 'bg-gradient-to-r from-[#6750E8] to-[#8875F5] text-white shadow-sm'
-                                      : 'text-[#17182B] hover:bg-[#F6F5FB]'
+                                      ? 'bg-gradient-to-r from-[#2F5BFF] to-[#12B5A6] text-white shadow-sm'
+                                      : 'text-[#172B4D] hover:bg-[#F8FAFC]'
                                   }`}
                                 >
                                   <ItemIcon
                                     className={`w-4 h-4 shrink-0 ${
-                                      active ? 'text-white' : 'text-[#6750E8]'
+                                      active ? 'text-white' : 'text-[#2F5BFF]'
                                     }`}
                                   />
                                   <span className="truncate">{item.label}</span>
@@ -571,14 +571,14 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
             {/* Right: EN | हिंदी Switcher + Notifications + Settings + Profile */}
             <div className="flex items-center gap-2.5 shrink-0">
               {/* Language Switcher Pill */}
-              <div className="flex items-center p-1 rounded-full bg-white border border-[#ECEAF6] shadow-xs">
+              <div className="flex items-center p-1 rounded-full bg-white border border-[#E2E8F0] shadow-xs">
                 <button
                   type="button"
                   onClick={() => setLanguage('en')}
                   className={`px-3 py-1.5 rounded-full text-[11px] font-bold transition-all cursor-pointer ${
                     language === 'en'
-                      ? 'bg-[#191A2E] text-white shadow-xs'
-                      : 'text-[#74758A] hover:text-[#17182B]'
+                      ? 'bg-[#0A0E1A] text-white shadow-xs'
+                      : 'text-[#64748B] hover:text-[#172B4D]'
                   }`}
                 >
                   EN
@@ -588,8 +588,8 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
                   onClick={() => setLanguage('hi')}
                   className={`px-3 py-1.5 rounded-full text-[11px] font-bold transition-all cursor-pointer ${
                     language === 'hi'
-                      ? 'bg-gradient-to-r from-[#6750E8] to-[#8875F5] text-white shadow-xs'
-                      : 'text-[#74758A] hover:text-[#17182B]'
+                      ? 'bg-gradient-to-r from-[#2F5BFF] to-[#12B5A6] text-white shadow-xs'
+                      : 'text-[#64748B] hover:text-[#172B4D]'
                   }`}
                 >
                   हिंदी
@@ -601,11 +601,11 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
                 <button
                   type="button"
                   onClick={() => setNotifOpen(!notifOpen)}
-                  className="relative w-10 h-10 rounded-full bg-white border border-[#ECEAF6] hover:border-[#6750E8]/35 flex items-center justify-center text-[#17182B] transition-all cursor-pointer shadow-xs"
+                  className="relative w-10 h-10 rounded-full bg-white border border-[#E2E8F0] hover:border-[#2F5BFF]/35 flex items-center justify-center text-[#172B4D] transition-all cursor-pointer shadow-xs"
                   title={t.notifications}
                 >
                   <Bell className="w-4 h-4" />
-                  <span className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-[#6750E8] ring-2 ring-white" />
+                  <span className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-[#2F5BFF] ring-2 ring-white" />
                 </button>
 
                 <AnimatePresence>
@@ -615,26 +615,26 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: 6, scale: 0.98 }}
                       transition={{ duration: 0.16 }}
-                      className="absolute right-0 mt-3 w-80 bg-white rounded-[24px] border border-[#ECEAF6] shadow-[0_24px_60px_rgba(25,26,46,0.14)] p-4 z-50 space-y-3"
+                      className="absolute right-0 mt-3 w-80 bg-white rounded-[24px] border border-[#E2E8F0] shadow-[0_24px_60px_rgba(10,14,26,0.14)] p-4 z-50 space-y-3"
                     >
-                      <div className="flex items-center justify-between pb-2.5 border-b border-[#ECEAF6]">
-                        <span className="text-xs font-bold text-[#17182B]">
+                      <div className="flex items-center justify-between pb-2.5 border-b border-[#E2E8F0]">
+                        <span className="text-xs font-bold text-[#172B4D]">
                           {language === 'hi' ? 'सूचनाएँ एवं अलर्ट' : 'Notifications & Alerts'}
                         </span>
                         {isSuperAdmin && (
                           <Link
                             href="/admin/notifications"
-                            className="text-[11px] text-[#6750E8] font-semibold hover:underline"
+                            className="text-[11px] text-[#2F5BFF] font-semibold hover:underline"
                           >
                             {language === 'hi' ? 'सभी देखें' : 'View all'}
                           </Link>
                         )}
                       </div>
-                      <div className="p-4 rounded-2xl bg-[#F6F5FB] border border-[#ECEAF6] text-xs text-[#74758A] text-center">
-                        <div className="font-semibold text-[#17182B] mb-0.5">
+                      <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs text-[#64748B] text-center">
+                        <div className="font-semibold text-[#172B4D] mb-0.5">
                           {language === 'hi' ? 'कोई नई सूचना नहीं' : 'No unread notifications'}
                         </div>
-                        <p className="text-[11px] text-[#74758A]">
+                        <p className="text-[11px] text-[#64748B]">
                           {language === 'hi'
                             ? 'गार्ड अलर्ट और गेट सत्यापन सूचनाएँ यहाँ दिखेंगी।'
                             : 'Real-time guard referrals and perimeter alerts will appear here.'}
@@ -649,7 +649,7 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
               {isSuperAdmin && (
                 <Link
                   href="/admin/settings"
-                  className="hidden sm:flex w-10 h-10 rounded-full bg-white border border-[#ECEAF6] hover:border-[#6750E8]/35 items-center justify-center text-[#17182B] transition-all cursor-pointer shadow-xs"
+                  className="hidden sm:flex w-10 h-10 rounded-full bg-white border border-[#E2E8F0] hover:border-[#2F5BFF]/35 items-center justify-center text-[#172B4D] transition-all cursor-pointer shadow-xs"
                   title={t.settings}
                 >
                   <Settings className="w-4 h-4" />
@@ -661,20 +661,20 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
                 <button
                   type="button"
                   onClick={() => setUserOpen(!userOpen)}
-                  className="flex items-center gap-2.5 pl-1.5 pr-3 py-1.5 rounded-full bg-white border border-[#ECEAF6] hover:border-[#6750E8]/35 transition-all cursor-pointer shadow-xs"
+                  className="flex items-center gap-2.5 pl-1.5 pr-3 py-1.5 rounded-full bg-white border border-[#E2E8F0] hover:border-[#2F5BFF]/35 transition-all cursor-pointer shadow-xs"
                 >
-                  <span className="w-7 h-7 rounded-full bg-gradient-to-br from-[#6750E8] to-[#8875F5] text-white font-bold text-xs flex items-center justify-center shadow-xs">
+                  <span className="w-7 h-7 rounded-full bg-gradient-to-br from-[#2F5BFF] to-[#12B5A6] text-white font-bold text-xs flex items-center justify-center shadow-xs">
                     {user?.full_name ? user.full_name.charAt(0) : 'A'}
                   </span>
                   <div className="hidden sm:flex flex-col text-left leading-tight">
-                    <span className="text-xs font-bold text-[#17182B] truncate max-w-[115px]">
+                    <span className="text-xs font-bold text-[#172B4D] truncate max-w-[115px]">
                       {user?.full_name || 'Dr. Rajesh Iyer'}
                     </span>
-                    <span className="text-[10px] text-[#74758A] font-medium">
+                    <span className="text-[10px] text-[#64748B] font-medium">
                       {isSuperAdmin ? 'Super Admin' : t.profileRole}
                     </span>
                   </div>
-                  <ChevronDown className="w-3.5 h-3.5 text-[#74758A]" />
+                  <ChevronDown className="w-3.5 h-3.5 text-[#64748B]" />
                 </button>
 
                 <AnimatePresence>
@@ -684,12 +684,12 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: 6, scale: 0.98 }}
                       transition={{ duration: 0.16 }}
-                      className="absolute right-0 mt-3 w-64 bg-white rounded-[24px] border border-[#ECEAF6] shadow-[0_24px_60px_rgba(25,26,46,0.14)] p-2.5 z-50"
+                      className="absolute right-0 mt-3 w-64 bg-white rounded-[24px] border border-[#E2E8F0] shadow-[0_24px_60px_rgba(10,14,26,0.14)] p-2.5 z-50"
                     >
-                      <div className="p-3 border-b border-[#ECEAF6]">
-                        <div className="text-xs font-bold text-[#17182B]">{user?.full_name || 'Dr. Rajesh Iyer'}</div>
-                        <div className="text-[11px] text-[#74758A] truncate mt-0.5">{user?.email || 'admin.security@iimsambalpur.ac.in'}</div>
-                        <span className="inline-block mt-1.5 text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-[#6750E8]/10 text-[#6750E8]">
+                      <div className="p-3 border-b border-[#E2E8F0]">
+                        <div className="text-xs font-bold text-[#172B4D]">{user?.full_name || 'Dr. Rajesh Iyer'}</div>
+                        <div className="text-[11px] text-[#64748B] truncate mt-0.5">{user?.email || 'admin.security@iimsambalpur.ac.in'}</div>
+                        <span className="inline-block mt-1.5 text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-[#2F5BFF]/10 text-[#2F5BFF]">
                           {t.profileDesk}
                         </span>
                       </div>
@@ -698,23 +698,23 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
                         {isSuperAdmin && (
                           <Link
                             href="/admin/settings"
-                            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-2xl text-xs font-semibold text-[#17182B] hover:bg-[#F6F5FB] transition-colors"
+                            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-2xl text-xs font-semibold text-[#172B4D] hover:bg-[#F8FAFC] transition-colors"
                           >
-                            <Settings className="w-3.5 h-3.5 text-[#6750E8]" />
+                            <Settings className="w-3.5 h-3.5 text-[#2F5BFF]" />
                             <span>{t.systemPreferences}</span>
                           </Link>
                         )}
                         <Link
                           href="/"
                           target="_blank"
-                          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-2xl text-xs font-semibold text-[#17182B] hover:bg-[#F6F5FB] transition-colors"
+                          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-2xl text-xs font-semibold text-[#172B4D] hover:bg-[#F8FAFC] transition-colors"
                         >
-                          <ExternalLink className="w-3.5 h-3.5 text-[#6750E8]" />
+                          <ExternalLink className="w-3.5 h-3.5 text-[#2F5BFF]" />
                           <span>{t.publicPortal}</span>
                         </Link>
                       </div>
 
-                      <div className="pt-1 border-t border-[#ECEAF6]">
+                      <div className="pt-1 border-t border-[#E2E8F0]">
                         <button
                           type="button"
                           onClick={() => {
@@ -742,7 +742,7 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-50 lg:hidden bg-[#191A2E]/40 backdrop-blur-sm flex"
+              className="fixed inset-0 z-50 lg:hidden bg-[#0A0E1A]/40 backdrop-blur-sm flex"
             >
               <motion.div
                 initial={{ x: -280 }}
@@ -753,11 +753,11 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
               >
                 <div className="space-y-6">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-extrabold text-[#17182B]">GATEWISE AI</span>
+                    <span className="text-sm font-extrabold text-[#172B4D]">GATEWISE AI</span>
                     <button
                       type="button"
                       onClick={() => setMobileMenuOpen(false)}
-                      className="p-2 rounded-full hover:bg-[#F6F5FB] text-[#74758A]"
+                      className="p-2 rounded-full hover:bg-[#F8FAFC] text-[#64748B]"
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -765,7 +765,7 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
 
                   {navGroups.map((group) => (
                     <div key={group.title} className="space-y-1">
-                      <div className="px-2 text-[10px] font-bold uppercase tracking-[0.12em] text-[#74758A]">
+                      <div className="px-2 text-[10px] font-bold uppercase tracking-[0.12em] text-[#64748B]">
                         {group.title}
                       </div>
                       {group.items.map((item) => {
@@ -781,8 +781,8 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
                             href={item.href}
                             className={`flex items-center gap-3 px-3 py-2.5 rounded-2xl text-xs font-semibold transition-all ${
                               active
-                                ? 'bg-gradient-to-r from-[#6750E8] to-[#8875F5] text-white'
-                                : 'text-[#17182B] hover:bg-[#F6F5FB]'
+                                ? 'bg-gradient-to-r from-[#2F5BFF] to-[#12B5A6] text-white'
+                                : 'text-[#172B4D] hover:bg-[#F8FAFC]'
                             }`}
                           >
                             <ItemIcon className="w-4 h-4 shrink-0" />

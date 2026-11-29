@@ -120,7 +120,7 @@ export default function CampusVehiclesPage() {
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
               Campus vehicles
             </h1>
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#F1EEFE] text-[#6750E8]">
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#EEF2FF] text-[#2F5BFF]">
               Centralized Registry
             </span>
           </div>
@@ -131,7 +131,7 @@ export default function CampusVehiclesPage() {
 
         <button
           onClick={() => setRegisterModalOpen(true)}
-          className="px-4 py-2 rounded-full text-xs font-semibold bg-[#6750E8] text-white hover:bg-[#5641D6] transition-colors shadow-xs flex items-center gap-1.5 cursor-pointer"
+          className="px-4 py-2 rounded-full text-xs font-semibold bg-[#2F5BFF] text-white hover:bg-[#254EDB] transition-colors shadow-xs flex items-center gap-1.5 cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           <span>Register vehicle</span>
@@ -140,7 +140,7 @@ export default function CampusVehiclesPage() {
 
       {/* 5 Stat Cards Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white rounded-2xl p-5 border border-[#ECEAF6] shadow-xs flex flex-col justify-between">
+        <div className="bg-white rounded-2xl p-5 border border-[#E2E8F0] shadow-xs flex flex-col justify-between">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-[#1FB36B]" />
             <span className="text-xs font-medium text-slate-700">Total registered</span>
@@ -149,7 +149,7 @@ export default function CampusVehiclesPage() {
           <p className="text-[11px] text-slate-500">IIM Sambalpur master vehicle roster</p>
         </div>
 
-        <div className="bg-white rounded-2xl p-5 border border-[#ECEAF6] shadow-xs flex flex-col justify-between">
+        <div className="bg-white rounded-2xl p-5 border border-[#E2E8F0] shadow-xs flex flex-col justify-between">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-[#12B5A6]" />
             <span className="text-xs font-medium text-slate-700">Active authorization</span>
@@ -158,7 +158,7 @@ export default function CampusVehiclesPage() {
           <p className="text-[11px] text-slate-500">Permitted through automatic barriers</p>
         </div>
 
-        <div className="bg-white rounded-2xl p-5 border border-[#ECEAF6] shadow-xs flex flex-col justify-between">
+        <div className="bg-white rounded-2xl p-5 border border-[#E2E8F0] shadow-xs flex flex-col justify-between">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-[#C93338]" />
             <span className="text-xs font-medium text-slate-700">Expired permissions</span>
@@ -167,9 +167,9 @@ export default function CampusVehiclesPage() {
           <p className="text-[11px] text-slate-500">Access denied on gate terminal</p>
         </div>
 
-        <div className="bg-white rounded-2xl p-5 border border-[#ECEAF6] shadow-xs flex flex-col justify-between">
+        <div className="bg-white rounded-2xl p-5 border border-[#E2E8F0] shadow-xs flex flex-col justify-between">
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-[#6750E8]" />
+            <span className="w-2 h-2 rounded-full bg-[#2F5BFF]" />
             <span className="text-xs font-medium text-slate-700">ANPR OCR Accuracy</span>
           </div>
           <div className="my-3 text-2xl font-bold text-slate-900">
@@ -188,13 +188,13 @@ export default function CampusVehiclesPage() {
             placeholder="Search by registration number, owner, or person ID"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:border-[#6750E8]"
+            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:border-[#2F5BFF]"
           />
         </div>
         <select
           value={typeFilter}
           onChange={(e) => setTypeFilter(e.target.value)}
-          className="px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-700 focus:outline-hidden focus:border-[#6750E8]"
+          className="px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-700 focus:outline-hidden focus:border-[#2F5BFF]"
         >
           <option value="">All Vehicle Types</option>
           <option value="Four Wheeler">Four Wheeler</option>
@@ -203,7 +203,7 @@ export default function CampusVehiclesPage() {
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-700 focus:outline-hidden focus:border-[#6750E8]"
+          className="px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-700 focus:outline-hidden focus:border-[#2F5BFF]"
         >
           <option value="">All Statuses</option>
           <option value="Active">Active</option>
@@ -212,7 +212,7 @@ export default function CampusVehiclesPage() {
       </div>
 
       {/* Table Container */}
-      <div className="bg-white rounded-2xl border border-[#ECEAF6] shadow-xs overflow-hidden">
+      <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
@@ -244,7 +244,7 @@ export default function CampusVehiclesPage() {
                   <tr key={veh.id} className="hover:bg-slate-50/80 transition-colors">
                     <td className="px-5 py-3.5 font-mono font-bold text-slate-900">
                       <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-slate-100 border border-slate-200">
-                        <Car className="w-3.5 h-3.5 text-[#6750E8]" />
+                        <Car className="w-3.5 h-3.5 text-[#2F5BFF]" />
                         <span>{veh.plate}</span>
                       </div>
                     </td>
@@ -293,7 +293,7 @@ export default function CampusVehiclesPage() {
           <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-slate-200">
             <div className="flex items-center justify-between pb-2 border-b border-slate-100">
               <div className="flex items-center gap-2">
-                <Car className="w-5 h-5 text-[#6750E8]" />
+                <Car className="w-5 h-5 text-[#2F5BFF]" />
                 <h3 className="font-bold text-base text-slate-900">Register New Campus Vehicle</h3>
               </div>
               <button
@@ -316,7 +316,7 @@ export default function CampusVehiclesPage() {
                   placeholder="e.g. OD-15-AB-9999"
                   value={newPlate}
                   onChange={(e) => setNewPlate(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 outline-none font-mono uppercase focus:border-[#6750E8]"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 outline-none font-mono uppercase focus:border-[#2F5BFF]"
                 />
               </div>
 
@@ -394,7 +394,7 @@ export default function CampusVehiclesPage() {
               <div className="pt-2">
                 <button
                   type="submit"
-                  className="w-full py-2.5 rounded-full bg-[#6750E8] hover:bg-[#254cd6] text-white font-bold text-xs shadow-md transition-all cursor-pointer"
+                  className="w-full py-2.5 rounded-full bg-[#2F5BFF] hover:bg-[#254cd6] text-white font-bold text-xs shadow-md transition-all cursor-pointer"
                 >
                   Save Vehicle to Centralized Database
                 </button>

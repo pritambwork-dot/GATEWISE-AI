@@ -421,7 +421,7 @@ export default function PeopleDatabasePage() {
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
               PEOPLE DATABASE
             </h1>
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#F1EEFE] text-[#6750E8]">
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#EEF2FF] text-[#2F5BFF]">
               Centralized Master Registry
             </span>
           </div>
@@ -441,7 +441,7 @@ export default function PeopleDatabasePage() {
           <button
             type="button"
             onClick={openAddNewModal}
-            className="px-4 py-2.5 rounded-full text-xs font-bold bg-[#6750E8] text-white hover:bg-[#5641D6] transition-colors shadow-md flex items-center gap-1.5 cursor-pointer"
+            className="px-4 py-2.5 rounded-full text-xs font-bold bg-[#2F5BFF] text-white hover:bg-[#254EDB] transition-colors shadow-md flex items-center gap-1.5 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>+ ADD NEW PERSON</span>
@@ -451,15 +451,15 @@ export default function PeopleDatabasePage() {
 
       {/* Stat Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white rounded-2xl p-5 border border-[#ECEAF6] shadow-xs">
+        <div className="bg-white rounded-2xl p-5 border border-[#E2E8F0] shadow-xs">
           <div className="flex items-center gap-2 text-xs font-medium text-slate-600">
-            <span className="w-2 h-2 rounded-full bg-[#6750E8]" /> Total Registered People
+            <span className="w-2 h-2 rounded-full bg-[#2F5BFF]" /> Total Registered People
           </div>
           <div className="mt-2 text-2xl font-extrabold text-slate-900">{persons.length}</div>
           <p className="text-[11px] text-slate-400 mt-1">Admin-managed central records</p>
         </div>
 
-        <div className="bg-white rounded-2xl p-5 border border-[#ECEAF6] shadow-xs">
+        <div className="bg-white rounded-2xl p-5 border border-[#E2E8F0] shadow-xs">
           <div className="flex items-center gap-2 text-xs font-medium text-slate-600">
             <span className="w-2 h-2 rounded-full bg-[#1FB36B]" /> Active &amp; Authorized
           </div>
@@ -467,7 +467,7 @@ export default function PeopleDatabasePage() {
           <p className="text-[11px] text-slate-400 mt-1">Permitted through verification engine</p>
         </div>
 
-        <div className="bg-white rounded-2xl p-5 border border-[#ECEAF6] shadow-xs">
+        <div className="bg-white rounded-2xl p-5 border border-[#E2E8F0] shadow-xs">
           <div className="flex items-center gap-2 text-xs font-medium text-slate-600">
             <span className="w-2 h-2 rounded-full bg-amber-500" /> Guard-Created Records
           </div>
@@ -475,7 +475,7 @@ export default function PeopleDatabasePage() {
           <p className="text-[11px] text-slate-400 mt-1">Tagged with creator guard badge</p>
         </div>
 
-        <div className="bg-white rounded-2xl p-5 border border-[#ECEAF6] shadow-xs">
+        <div className="bg-white rounded-2xl p-5 border border-[#E2E8F0] shadow-xs">
           <div className="flex items-center gap-2 text-xs font-medium text-slate-600">
             <span className="w-2 h-2 rounded-full bg-[#C93338]" /> Suspended / Expired
           </div>
@@ -493,14 +493,14 @@ export default function PeopleDatabasePage() {
             placeholder="Search by Name, Person ID (PER-2026-...), or Vehicle Plate..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-900 placeholder:text-slate-400 outline-none focus:border-[#6750E8]"
+            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-900 placeholder:text-slate-400 outline-none focus:border-[#2F5BFF]"
           />
         </div>
 
         <select
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value)}
-          className="px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-700 outline-none focus:border-[#6750E8]"
+          className="px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-700 outline-none focus:border-[#2F5BFF]"
         >
           <option value="ALL">All Categories</option>
           <option value="Faculty">Faculty</option>
@@ -515,7 +515,7 @@ export default function PeopleDatabasePage() {
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-700 outline-none focus:border-[#6750E8]"
+          className="px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-700 outline-none focus:border-[#2F5BFF]"
         >
           <option value="ALL">All Access Statuses</option>
           <option value="ACTIVE_AUTHORIZED">Active and Authorized</option>
@@ -529,7 +529,7 @@ export default function PeopleDatabasePage() {
         <select
           value={sourceFilter}
           onChange={(e) => setSourceFilter(e.target.value)}
-          className="px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-700 outline-none focus:border-[#6750E8]"
+          className="px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-700 outline-none focus:border-[#2F5BFF]"
         >
           <option value="ALL">All Creation Sources</option>
           <option value="ADMIN_CREATED">Admin Created</option>
@@ -538,7 +538,7 @@ export default function PeopleDatabasePage() {
       </div>
 
       {/* People Directory Table */}
-      <div className="bg-white rounded-2xl border border-[#ECEAF6] shadow-xs overflow-hidden">
+      <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
@@ -564,7 +564,7 @@ export default function PeopleDatabasePage() {
                       <button
                         type="button"
                         onClick={openAddNewModal}
-                        className="mt-2 px-4 py-2 rounded-full text-xs font-bold bg-[#6750E8] text-white hover:bg-[#5641D6] transition-colors shadow-xs cursor-pointer"
+                        className="mt-2 px-4 py-2 rounded-full text-xs font-bold bg-[#2F5BFF] text-white hover:bg-[#254EDB] transition-colors shadow-xs cursor-pointer"
                       >
                         + ADD NEW PERSON
                       </button>
@@ -585,13 +585,13 @@ export default function PeopleDatabasePage() {
                               className="w-10 h-10 rounded-full object-cover border border-slate-200 shrink-0"
                             />
                           ) : (
-                            <div className="w-10 h-10 rounded-full bg-[#F1EEFE] text-[#6750E8] font-bold flex items-center justify-center shrink-0">
+                            <div className="w-10 h-10 rounded-full bg-[#EEF2FF] text-[#2F5BFF] font-bold flex items-center justify-center shrink-0">
                               {p.full_name.charAt(0)}
                             </div>
                           )}
                           <div>
                             <div className="font-bold text-slate-900">{p.full_name}</div>
-                            <div className="font-mono text-[10px] text-[#6750E8] font-semibold">
+                            <div className="font-mono text-[10px] text-[#2F5BFF] font-semibold">
                               {p.person_code}
                             </div>
                             {p.phone && <div className="text-[10px] text-slate-400">{p.phone}</div>}
@@ -614,7 +614,7 @@ export default function PeopleDatabasePage() {
                                 key={i}
                                 className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-100 border border-slate-200 font-mono text-[10px] font-bold text-slate-800"
                               >
-                                <Car className="w-3 h-3 text-[#6750E8]" />
+                                <Car className="w-3 h-3 text-[#2F5BFF]" />
                                 {v.license_plate}
                               </span>
                             ))}
@@ -674,7 +674,7 @@ export default function PeopleDatabasePage() {
                           <button
                             type="button"
                             onClick={() => openEditModal(p)}
-                            className="p-1.5 rounded-lg border border-slate-200 text-[#6750E8] hover:bg-blue-50 cursor-pointer"
+                            className="p-1.5 rounded-lg border border-slate-200 text-[#2F5BFF] hover:bg-blue-50 cursor-pointer"
                             title="Edit Record"
                           >
                             <Edit3 className="w-3.5 h-3.5" />
@@ -733,13 +733,13 @@ export default function PeopleDatabasePage() {
                     className="w-14 h-14 rounded-2xl object-cover border border-slate-200"
                   />
                 ) : (
-                  <div className="w-14 h-14 rounded-2xl bg-[#F1EEFE] text-[#6750E8] font-bold text-xl flex items-center justify-center">
+                  <div className="w-14 h-14 rounded-2xl bg-[#EEF2FF] text-[#2F5BFF] font-bold text-xl flex items-center justify-center">
                     {selectedProfile.full_name.charAt(0)}
                   </div>
                 )}
                 <div>
                   <h2 className="text-lg font-bold text-slate-900">{selectedProfile.full_name}</h2>
-                  <p className="text-xs font-mono text-[#6750E8] font-semibold">
+                  <p className="text-xs font-mono text-[#2F5BFF] font-semibold">
                     {selectedProfile.person_code} · {selectedProfile.category} · {selectedProfile.department}
                   </p>
                 </div>
@@ -793,7 +793,7 @@ export default function PeopleDatabasePage() {
                     <div key={ph.id} className="relative w-20 h-20 rounded-xl overflow-hidden border border-slate-200">
                       <img src={ph.url} alt="" className="w-full h-full object-cover" />
                       {ph.is_primary && (
-                        <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-[#6750E8] text-white text-[9px] font-bold">
+                        <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-[#2F5BFF] text-white text-[9px] font-bold">
                           Primary
                         </span>
                       )}
@@ -859,7 +859,7 @@ export default function PeopleDatabasePage() {
                 <button
                   type="button"
                   onClick={() => openEditModal(selectedProfile)}
-                  className="px-4 py-2 rounded-full text-xs font-bold bg-[#6750E8] text-white cursor-pointer"
+                  className="px-4 py-2 rounded-full text-xs font-bold bg-[#2F5BFF] text-white cursor-pointer"
                 >
                   Edit Profile &amp; Vehicles
                 </button>
@@ -901,7 +901,7 @@ export default function PeopleDatabasePage() {
                   {editingPerson ? `Edit Person: ${editingPerson.full_name}` : 'Add New Person to Central Database'}
                 </h2>
                 <p className="text-xs text-slate-500">
-                  Unique ID: <span className="font-mono font-bold text-[#6750E8]">{personCode}</span>
+                  Unique ID: <span className="font-mono font-bold text-[#2F5BFF]">{personCode}</span>
                 </p>
               </div>
               <button
@@ -930,7 +930,7 @@ export default function PeopleDatabasePage() {
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Full legal name"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 outline-none focus:border-[#6750E8]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 outline-none focus:border-[#2F5BFF]"
                   />
                 </div>
                 <div>
@@ -941,7 +941,7 @@ export default function PeopleDatabasePage() {
                     value={mobileNumber}
                     onChange={(e) => setMobileNumber(e.target.value)}
                     placeholder="+91 ..."
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 outline-none focus:border-[#6750E8]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 outline-none focus:border-[#2F5BFF]"
                   />
                 </div>
                 <div>
@@ -952,7 +952,7 @@ export default function PeopleDatabasePage() {
                     value={department}
                     onChange={(e) => setDepartment(e.target.value)}
                     placeholder="e.g. Operations & Strategy / Hostel / Vendor"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 outline-none focus:border-[#6750E8]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 outline-none focus:border-[#2F5BFF]"
                   />
                 </div>
                 <div>
@@ -960,7 +960,7 @@ export default function PeopleDatabasePage() {
                   <select
                     value={category}
                     onChange={(e) => setCategory(e.target.value as RegisteredPerson['category'])}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white outline-none focus:border-[#6750E8]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white outline-none focus:border-[#2F5BFF]"
                   >
                     <option value="Faculty">Faculty</option>
                     <option value="Student">Student</option>
@@ -978,7 +978,7 @@ export default function PeopleDatabasePage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="email@institution.edu"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 outline-none focus:border-[#6750E8]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 outline-none focus:border-[#2F5BFF]"
                   />
                 </div>
                 <div>
@@ -989,7 +989,7 @@ export default function PeopleDatabasePage() {
                       value={idDocNumber}
                       onChange={(e) => setIdDocNumber(e.target.value)}
                       placeholder="ID Number (optional)"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 outline-none focus:border-[#6750E8]"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 outline-none focus:border-[#2F5BFF]"
                     />
                   </div>
                 </div>
@@ -1000,7 +1000,7 @@ export default function PeopleDatabasePage() {
                     value={residentialAddress}
                     onChange={(e) => setResidentialAddress(e.target.value)}
                     placeholder="Campus quarters or residential address"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 outline-none focus:border-[#6750E8]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 outline-none focus:border-[#2F5BFF]"
                   />
                 </div>
               </div>
@@ -1012,7 +1012,7 @@ export default function PeopleDatabasePage() {
                 2. Photograph &amp; Biometric Face Template
               </h3>
               <div className="flex flex-wrap items-center gap-3">
-                <label className="px-4 py-2 rounded-xl border border-dashed border-[#6750E8]/50 bg-[#F1EEFE]/50 text-[#6750E8] text-xs font-bold cursor-pointer hover:bg-[#F1EEFE] flex items-center gap-2">
+                <label className="px-4 py-2 rounded-xl border border-dashed border-[#2F5BFF]/50 bg-[#EEF2FF]/50 text-[#2F5BFF] text-xs font-bold cursor-pointer hover:bg-[#EEF2FF] flex items-center gap-2">
                   <Upload className="w-4 h-4" />
                   <span>Upload Facial Photos (Multiple)</span>
                   <input
@@ -1079,7 +1079,7 @@ export default function PeopleDatabasePage() {
                           )
                         }
                         className={`absolute bottom-1 left-1 px-1.5 py-0.5 rounded text-[9px] font-bold cursor-pointer ${
-                          ph.is_primary ? 'bg-[#6750E8] text-white' : 'bg-black/60 text-white'
+                          ph.is_primary ? 'bg-[#2F5BFF] text-white' : 'bg-black/60 text-white'
                         }`}
                       >
                         {ph.is_primary ? 'Primary' : 'Set Main'}
@@ -1109,7 +1109,7 @@ export default function PeopleDatabasePage() {
                       },
                     ])
                   }
-                  className="px-3 py-1.5 rounded-full text-xs font-bold bg-[#F1EEFE] text-[#6750E8] hover:bg-blue-100 cursor-pointer flex items-center gap-1"
+                  className="px-3 py-1.5 rounded-full text-xs font-bold bg-[#EEF2FF] text-[#2F5BFF] hover:bg-blue-100 cursor-pointer flex items-center gap-1"
                 >
                   <Plus className="w-3.5 h-3.5" /> Add Vehicle
                 </button>
@@ -1190,7 +1190,7 @@ export default function PeopleDatabasePage() {
                   <select
                     value={accessStatus}
                     onChange={(e) => setAccessStatus(e.target.value as PersonAccessStatus)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white outline-none focus:border-[#6750E8]"
+                    className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white outline-none focus:border-[#2F5BFF]"
                   >
                     <option value="ACTIVE_AUTHORIZED">Active and Authorized</option>
                     <option value="TEMPORARILY_AUTHORIZED">Temporarily Authorized</option>
@@ -1205,7 +1205,7 @@ export default function PeopleDatabasePage() {
                     type="date"
                     value={validFrom}
                     onChange={(e) => setValidFrom(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-slate-200 outline-none focus:border-[#6750E8]"
+                    className="w-full px-3 py-2.5 rounded-xl border border-slate-200 outline-none focus:border-[#2F5BFF]"
                   />
                 </div>
                 <div>
@@ -1214,7 +1214,7 @@ export default function PeopleDatabasePage() {
                     type="date"
                     value={expirationDate}
                     onChange={(e) => setExpirationDate(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-slate-200 outline-none focus:border-[#6750E8]"
+                    className="w-full px-3 py-2.5 rounded-xl border border-slate-200 outline-none focus:border-[#2F5BFF]"
                   />
                 </div>
               </div>
@@ -1229,7 +1229,7 @@ export default function PeopleDatabasePage() {
                       onClick={() => toggleGate(gate)}
                       className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer ${
                         authorizedGates.includes(gate)
-                          ? 'bg-[#6750E8] text-white border-[#6750E8]'
+                          ? 'bg-[#2F5BFF] text-white border-[#2F5BFF]'
                           : 'bg-white text-slate-600 border-slate-200'
                       }`}
                     >
@@ -1246,7 +1246,7 @@ export default function PeopleDatabasePage() {
                   value={registrationNotes}
                   onChange={(e) => setRegistrationNotes(e.target.value)}
                   placeholder="Optional schedule conditions, escort requirements, or registration notes..."
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs outline-none focus:border-[#6750E8]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs outline-none focus:border-[#2F5BFF]"
                 />
               </div>
             </div>
@@ -1264,7 +1264,7 @@ export default function PeopleDatabasePage() {
               </button>
               <button
                 type="submit"
-                className="px-6 py-2.5 rounded-full text-xs font-bold bg-[#6750E8] hover:bg-[#5641D6] text-white shadow-md cursor-pointer"
+                className="px-6 py-2.5 rounded-full text-xs font-bold bg-[#2F5BFF] hover:bg-[#254EDB] text-white shadow-md cursor-pointer"
               >
                 {editingPerson ? 'Save Changes' : 'Save Person Record'}
               </button>

@@ -245,7 +245,7 @@ export default function InstitutionOverviewPage() {
                     <motion.div
                       layoutId="apple-overview-range-pill"
                       transition={appleSpring}
-                      className="absolute inset-0 rounded-full bg-[#6750E8] shadow-xs"
+                      className="absolute inset-0 rounded-full bg-[#2F5BFF] shadow-xs"
                     />
                   )}
                   <span className="relative z-10">{labels[r]}</span>
@@ -262,7 +262,7 @@ export default function InstitutionOverviewPage() {
             disabled={loading}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors shadow-2xs cursor-pointer"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-[#6750E8]' : 'text-slate-500'}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-[#2F5BFF]' : 'text-slate-500'}`} />
             <span>{language === 'hi' ? 'ताज़ा करें' : 'Refresh'}</span>
           </motion.button>
 
@@ -294,10 +294,10 @@ export default function InstitutionOverviewPage() {
       {/* ── 9 Metric Cards Grid ───────────────────────────────────── */}
       <motion.div variants={itemVariants} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {/* 1. Total Guard Scans */}
-        <div className="bg-white rounded-2xl p-5 border border-[#ECEAF6] shadow-xs hover:shadow-md transition-all flex flex-col justify-between relative overflow-hidden group">
+        <div className="bg-white rounded-2xl p-5 border border-[#E2E8F0] shadow-xs hover:shadow-md transition-all flex flex-col justify-between relative overflow-hidden group">
           <div className="flex items-start justify-between">
             <span className="text-xs font-semibold text-slate-700">{t.metricTotalScans}</span>
-            <div className="w-8 h-8 rounded-lg bg-[#F1EEFE] text-[#6750E8] flex items-center justify-center shadow-2xs">
+            <div className="w-8 h-8 rounded-lg bg-[#EEF2FF] text-[#2F5BFF] flex items-center justify-center shadow-2xs">
               <Scan className="w-4 h-4" />
             </div>
           </div>
@@ -312,11 +312,11 @@ export default function InstitutionOverviewPage() {
           <p className="text-[11px] text-slate-500 leading-relaxed">
             {t.metricTotalScansDesc}
           </p>
-          <div className="mt-4 border-b border-dashed border-[#6750E8]/30" />
+          <div className="mt-4 border-b border-dashed border-[#2F5BFF]/30" />
         </div>
 
         {/* 2. Completed Verifications */}
-        <div className="bg-white rounded-2xl p-5 border border-[#ECEAF6] shadow-xs hover:shadow-md transition-all flex flex-col justify-between relative overflow-hidden group">
+        <div className="bg-white rounded-2xl p-5 border border-[#E2E8F0] shadow-xs hover:shadow-md transition-all flex flex-col justify-between relative overflow-hidden group">
           <div className="flex items-start justify-between">
             <span className="text-xs font-semibold text-slate-700">{t.metricCompletedVerifications}</span>
             <div className="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center shadow-2xs">
@@ -338,10 +338,10 @@ export default function InstitutionOverviewPage() {
         </div>
 
         {/* 3. Verified Identities */}
-        <div className="bg-white rounded-2xl p-5 border border-[#ECEAF6] shadow-xs hover:shadow-md transition-all flex flex-col justify-between relative overflow-hidden group">
+        <div className="bg-white rounded-2xl p-5 border border-[#E2E8F0] shadow-xs hover:shadow-md transition-all flex flex-col justify-between relative overflow-hidden group">
           <div className="flex items-start justify-between">
             <span className="text-xs font-semibold text-slate-700">{t.metricVerifiedIdentities}</span>
-            <div className="w-8 h-8 rounded-lg bg-[#F1EEFE] text-[#6750E8] flex items-center justify-center shadow-2xs">
+            <div className="w-8 h-8 rounded-lg bg-[#EEF2FF] text-[#2F5BFF] flex items-center justify-center shadow-2xs">
               <ShieldCheck className="w-4 h-4" />
             </div>
           </div>
@@ -356,11 +356,11 @@ export default function InstitutionOverviewPage() {
           <p className="text-[11px] text-slate-500 leading-relaxed">
             {t.metricVerifiedIdentitiesDesc}
           </p>
-          <div className="mt-4 border-b border-dashed border-[#6750E8]/30" />
+          <div className="mt-4 border-b border-dashed border-[#2F5BFF]/30" />
         </div>
 
         {/* 4. Authorised Entries */}
-        <div className="bg-white rounded-2xl p-5 border border-[#ECEAF6] shadow-xs hover:shadow-md transition-all flex flex-col justify-between relative overflow-hidden group">
+        <div className="bg-white rounded-2xl p-5 border border-[#E2E8F0] shadow-xs hover:shadow-md transition-all flex flex-col justify-between relative overflow-hidden group">
           <div className="flex items-start justify-between">
             <span className="text-xs font-semibold text-slate-700">{t.metricAuthorizedEntries}</span>
             <div className="w-8 h-8 rounded-lg bg-[#E8F8EE] text-[#1FB36B] flex items-center justify-center shadow-2xs">
@@ -382,7 +382,7 @@ export default function InstitutionOverviewPage() {
         </div>
 
         {/* 5. Denied Entries */}
-        <div className="bg-white rounded-2xl p-5 border border-[#ECEAF6] shadow-xs hover:shadow-md transition-all flex flex-col justify-between relative overflow-hidden group">
+        <div className="bg-white rounded-2xl p-5 border border-[#E2E8F0] shadow-xs hover:shadow-md transition-all flex flex-col justify-between relative overflow-hidden group">
           <div className="flex items-start justify-between">
             <span className="text-xs font-semibold text-slate-700">{t.metricDeniedEntries}</span>
             <div className="w-8 h-8 rounded-lg bg-[#FEECEC] text-[#C93338] flex items-center justify-center shadow-2xs">
@@ -404,7 +404,7 @@ export default function InstitutionOverviewPage() {
         </div>
 
         {/* 6. Pending Reviews */}
-        <div className="bg-white rounded-2xl p-5 border border-[#ECEAF6] shadow-xs hover:shadow-md transition-all flex flex-col justify-between relative overflow-hidden group">
+        <div className="bg-white rounded-2xl p-5 border border-[#E2E8F0] shadow-xs hover:shadow-md transition-all flex flex-col justify-between relative overflow-hidden group">
           <div className="flex items-start justify-between">
             <span className="text-xs font-semibold text-slate-700">{t.metricPendingReviews}</span>
             <div className="w-8 h-8 rounded-lg bg-[#FFF4E5] text-[#D97706] flex items-center justify-center shadow-2xs">
@@ -426,7 +426,7 @@ export default function InstitutionOverviewPage() {
         </div>
 
         {/* 7. Active Visitors */}
-        <div className="bg-white rounded-2xl p-5 border border-[#ECEAF6] shadow-xs hover:shadow-md transition-all flex flex-col justify-between relative overflow-hidden group">
+        <div className="bg-white rounded-2xl p-5 border border-[#E2E8F0] shadow-xs hover:shadow-md transition-all flex flex-col justify-between relative overflow-hidden group">
           <div className="flex items-start justify-between">
             <span className="text-xs font-semibold text-slate-700">{t.metricActiveVisitors}</span>
             <div className="w-8 h-8 rounded-lg bg-[#E6F8F6] text-[#0F766E] flex items-center justify-center shadow-2xs">
@@ -448,7 +448,7 @@ export default function InstitutionOverviewPage() {
         </div>
 
         {/* 8. Active Security Guards */}
-        <div className="bg-white rounded-2xl p-5 border border-[#ECEAF6] shadow-xs hover:shadow-md transition-all flex flex-col justify-between relative overflow-hidden group">
+        <div className="bg-white rounded-2xl p-5 border border-[#E2E8F0] shadow-xs hover:shadow-md transition-all flex flex-col justify-between relative overflow-hidden group">
           <div className="flex items-start justify-between">
             <span className="text-xs font-semibold text-slate-700">{t.metricActiveGuards}</span>
             <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shadow-2xs">
@@ -470,7 +470,7 @@ export default function InstitutionOverviewPage() {
         </div>
 
         {/* 9. Active Gates */}
-        <div className="bg-white rounded-2xl p-5 border border-[#ECEAF6] shadow-xs hover:shadow-md transition-all flex flex-col justify-between relative overflow-hidden group">
+        <div className="bg-white rounded-2xl p-5 border border-[#E2E8F0] shadow-xs hover:shadow-md transition-all flex flex-col justify-between relative overflow-hidden group">
           <div className="flex items-start justify-between">
             <span className="text-xs font-semibold text-slate-700">{t.metricActiveGates}</span>
             <div className="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center shadow-2xs">
@@ -494,21 +494,21 @@ export default function InstitutionOverviewPage() {
 
       {/* ── Central Registry Quick Summary (People, Vehicles, Guard-Created) ── */}
       <motion.div variants={itemVariants} className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Link href="/admin/people" className="bg-white rounded-2xl p-4 border border-[#ECEAF6] shadow-xs hover:border-[#6750E8]/40 transition-all flex items-center justify-between">
+        <Link href="/admin/people" className="bg-white rounded-2xl p-4 border border-[#E2E8F0] shadow-xs hover:border-[#2F5BFF]/40 transition-all flex items-center justify-between">
           <div>
             <span className="text-[11px] font-semibold text-slate-500">Registered People Database</span>
             <div className="text-xl font-extrabold text-slate-900 mt-0.5">{totalPeopleCount}</div>
           </div>
           <ChevronRight className="w-4 h-4 text-slate-400" />
         </Link>
-        <Link href="/admin/vehicles" className="bg-white rounded-2xl p-4 border border-[#ECEAF6] shadow-xs hover:border-[#6750E8]/40 transition-all flex items-center justify-between">
+        <Link href="/admin/vehicles" className="bg-white rounded-2xl p-4 border border-[#E2E8F0] shadow-xs hover:border-[#2F5BFF]/40 transition-all flex items-center justify-between">
           <div>
             <span className="text-[11px] font-semibold text-slate-500">Registered Vehicles</span>
             <div className="text-xl font-extrabold text-slate-900 mt-0.5">{totalVehiclesCount}</div>
           </div>
           <ChevronRight className="w-4 h-4 text-slate-400" />
         </Link>
-        <Link href="/admin/guards?tab=guard_created" className="bg-white rounded-2xl p-4 border border-[#ECEAF6] shadow-xs hover:border-amber-400/60 transition-all flex items-center justify-between">
+        <Link href="/admin/guards?tab=guard_created" className="bg-white rounded-2xl p-4 border border-[#E2E8F0] shadow-xs hover:border-amber-400/60 transition-all flex items-center justify-between">
           <div>
             <span className="text-[11px] font-semibold text-slate-500">Directly Created Guard Records</span>
             <div className="text-xl font-extrabold text-amber-600 mt-0.5">{guardCreatedCount}</div>
@@ -520,9 +520,9 @@ export default function InstitutionOverviewPage() {
       {/* ── Blue Callout Banner ───────────────────────────────────── */}
       <motion.div
         variants={itemVariants}
-        className="bg-[#F1EEFE] border border-[#D0DEFF] text-[#1E3A8A] rounded-2xl p-4 text-xs flex items-start gap-3 shadow-2xs"
+        className="bg-[#EEF2FF] border border-[#D0DEFF] text-[#1E3A8A] rounded-2xl p-4 text-xs flex items-start gap-3 shadow-2xs"
       >
-        <Info className="w-4 h-4 text-[#6750E8] shrink-0 mt-0.5" />
+        <Info className="w-4 h-4 text-[#2F5BFF] shrink-0 mt-0.5" />
         <p className="leading-relaxed">
           {t.nominalCallout}
         </p>
@@ -531,7 +531,7 @@ export default function InstitutionOverviewPage() {
       {/* ── Dual Panel: Verification Activity & Outcomes ─────────── */}
       <motion.div variants={itemVariants} className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left: Verification activity chart */}
-        <div className="lg:col-span-7 bg-white rounded-2xl p-6 border border-[#ECEAF6] shadow-xs flex flex-col justify-between">
+        <div className="lg:col-span-7 bg-white rounded-2xl p-6 border border-[#E2E8F0] shadow-xs flex flex-col justify-between">
           <div>
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
               <div>
@@ -566,7 +566,7 @@ export default function InstitutionOverviewPage() {
             {/* Legend */}
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] text-slate-600 mb-6">
               <span className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#6750E8]" /> {t.metricTotalScans}
+                <span className="w-2.5 h-2.5 rounded-full bg-[#2F5BFF]" /> {t.metricTotalScans}
               </span>
               <span className="flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-[#7DA4FF]" /> {t.metricCompletedVerifications}
@@ -620,7 +620,7 @@ export default function InstitutionOverviewPage() {
                       <div className="w-full flex items-end justify-center gap-1 h-36">
                         <div
                           style={{ height: `${slot.total}%` }}
-                          className="w-3 rounded-t-sm bg-[#6750E8]/85 group-hover:bg-[#6750E8] transition-all"
+                          className="w-3 rounded-t-sm bg-[#2F5BFF]/85 group-hover:bg-[#2F5BFF] transition-all"
                           title={`Total: ${slot.total}`}
                         />
                         <div
@@ -641,7 +641,7 @@ export default function InstitutionOverviewPage() {
         {/* Right: Outcomes & Gate Activity */}
         <div className="lg:col-span-5 space-y-6">
           {/* Outcomes */}
-          <div className="bg-white rounded-2xl p-6 border border-[#ECEAF6] shadow-xs">
+          <div className="bg-white rounded-2xl p-6 border border-[#E2E8F0] shadow-xs">
             <h2 className="text-base font-bold text-slate-900 mb-4">{t.outcomesTitle}</h2>
             
             <div className="flex items-center gap-6">
@@ -682,7 +682,7 @@ export default function InstitutionOverviewPage() {
                 </div>
                 <div className="flex items-center justify-between text-slate-700">
                   <span className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-[#6750E8]" /> {t.badgeReferred}
+                    <span className="w-2 h-2 rounded-full bg-[#2F5BFF]" /> {t.badgeReferred}
                   </span>
                   <span className="text-slate-900 font-bold font-mono">{referredEntries.toLocaleString()}</span>
                 </div>
@@ -707,10 +707,10 @@ export default function InstitutionOverviewPage() {
           </div>
 
           {/* Gate Activity */}
-          <div className="bg-white rounded-2xl p-6 border border-[#ECEAF6] shadow-xs">
+          <div className="bg-white rounded-2xl p-6 border border-[#E2E8F0] shadow-xs">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-base font-bold text-slate-900">{t.gateActivityTitle}</h2>
-              <Link href="/admin/gates" className="text-xs font-semibold text-[#6750E8] hover:underline">
+              <Link href="/admin/gates" className="text-xs font-semibold text-[#2F5BFF] hover:underline">
                 {language === 'hi' ? 'गेट प्रबंधित करें' : 'Manage gates'}
               </Link>
             </div>
@@ -754,13 +754,13 @@ export default function InstitutionOverviewPage() {
       </motion.div>
 
       {/* ── Recent Activity Stream Table ─────────────────────────── */}
-      <motion.div variants={itemVariants} className="bg-white rounded-2xl p-6 border border-[#ECEAF6] shadow-xs">
+      <motion.div variants={itemVariants} className="bg-white rounded-2xl p-6 border border-[#E2E8F0] shadow-xs">
         <div className="flex items-center justify-between mb-4">
           <div>
             <h2 className="text-base font-bold text-slate-900">{t.recentStreamTitle}</h2>
             <p className="text-xs text-slate-500 mt-0.5">{t.recentStreamSubtitle}</p>
           </div>
-          <Link href="/admin/verification" className="text-xs font-semibold text-[#6750E8] hover:underline flex items-center gap-1">
+          <Link href="/admin/verification" className="text-xs font-semibold text-[#2F5BFF] hover:underline flex items-center gap-1">
             <span>{language === 'hi' ? 'सत्यापन केंद्र खोलें' : 'Open Verification Centre'}</span>
             <ChevronRight className="w-3.5 h-3.5" />
           </Link>
@@ -861,7 +861,7 @@ export default function InstitutionOverviewPage() {
                     <td className="py-3 px-2 text-right">
                       <Link
                         href={`/admin/verification`}
-                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#6750E8] hover:underline"
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#2F5BFF] hover:underline"
                       >
                         <span>{t.auditLink}</span>
                         <ChevronRight className="w-3 h-3" />

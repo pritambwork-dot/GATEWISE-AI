@@ -124,8 +124,8 @@ export default function IntegrationsPage() {
       </div>
 
       {/* Blue Banner (Page 28) */}
-      <div className="bg-[#F1EEFE] border border-[#D0DEFF] text-[#1E3A8A] rounded-2xl p-4 text-xs flex items-center gap-3 shadow-2xs">
-        <Hexagon className="w-4 h-4 text-[#6750E8] shrink-0" />
+      <div className="bg-[#EEF2FF] border border-[#D0DEFF] text-[#1E3A8A] rounded-2xl p-4 text-xs flex items-center gap-3 shadow-2xs">
+        <Hexagon className="w-4 h-4 text-[#2F5BFF] shrink-0" />
         <p className="leading-relaxed">
           API keys, tokens, passwords and secrets are never displayed here.
         </p>
@@ -136,7 +136,7 @@ export default function IntegrationsPage() {
         {services.map((svc) => (
           <div
             key={svc.id}
-            className="bg-white rounded-2xl p-6 border border-[#ECEAF6] shadow-xs flex flex-col justify-between space-y-4"
+            className="bg-white rounded-2xl p-6 border border-[#E2E8F0] shadow-xs flex flex-col justify-between space-y-4"
           >
             <div>
               <div className="flex items-start justify-between gap-2 mb-4">
@@ -171,7 +171,7 @@ export default function IntegrationsPage() {
               disabled={checkingId === svc.id}
               className="w-fit inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors shadow-xs"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${checkingId === svc.id ? 'animate-spin text-[#6750E8]' : 'text-slate-500'}`} />
+              <RefreshCw className={`w-3.5 h-3.5 ${checkingId === svc.id ? 'animate-spin text-[#2F5BFF]' : 'text-slate-500'}`} />
               <span>Run health check</span>
             </button>
           </div>

@@ -143,7 +143,7 @@ function SecurityGuardsContent() {
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
               Guard Management &amp; Permissions
             </h1>
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#F1EEFE] text-[#6750E8]">
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#EEF2FF] text-[#2F5BFF]">
               Admin-Controlled RBAC
             </span>
           </div>
@@ -155,7 +155,7 @@ function SecurityGuardsContent() {
         <button
           type="button"
           onClick={() => setAddGuardOpen(true)}
-          className="px-4 py-2.5 rounded-full text-xs font-bold bg-[#6750E8] text-white hover:bg-[#5641D6] transition-colors shadow-md flex items-center gap-1.5 w-fit cursor-pointer"
+          className="px-4 py-2.5 rounded-full text-xs font-bold bg-[#2F5BFF] text-white hover:bg-[#254EDB] transition-colors shadow-md flex items-center gap-1.5 w-fit cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           <span>+ Create Guard Account</span>
@@ -168,7 +168,7 @@ function SecurityGuardsContent() {
           type="button"
           onClick={() => setActiveTab('list')}
           className={`px-4 py-1.5 rounded-full transition-colors cursor-pointer ${
-            activeTab === 'list' ? 'bg-[#6750E8] text-white shadow-xs font-bold' : 'hover:text-slate-900'
+            activeTab === 'list' ? 'bg-[#2F5BFF] text-white shadow-xs font-bold' : 'hover:text-slate-900'
           }`}
         >
           Guard Roster ({guards.length})
@@ -177,7 +177,7 @@ function SecurityGuardsContent() {
           type="button"
           onClick={() => setActiveTab('permissions')}
           className={`px-4 py-1.5 rounded-full transition-colors cursor-pointer ${
-            activeTab === 'permissions' ? 'bg-[#6750E8] text-white shadow-xs font-bold' : 'hover:text-slate-900'
+            activeTab === 'permissions' ? 'bg-[#2F5BFF] text-white shadow-xs font-bold' : 'hover:text-slate-900'
           }`}
         >
           Guard Permissions Management
@@ -186,7 +186,7 @@ function SecurityGuardsContent() {
           type="button"
           onClick={() => setActiveTab('guard_created')}
           className={`px-4 py-1.5 rounded-full transition-colors cursor-pointer ${
-            activeTab === 'guard_created' ? 'bg-[#6750E8] text-white shadow-xs font-bold' : 'hover:text-slate-900'
+            activeTab === 'guard_created' ? 'bg-[#2F5BFF] text-white shadow-xs font-bold' : 'hover:text-slate-900'
           }`}
         >
           Guard-Created Records ({guardCreatedPersons.length})
@@ -195,7 +195,7 @@ function SecurityGuardsContent() {
           type="button"
           onClick={() => setActiveTab('audit')}
           className={`px-4 py-1.5 rounded-full transition-colors cursor-pointer ${
-            activeTab === 'audit' ? 'bg-[#6750E8] text-white shadow-xs font-bold' : 'hover:text-slate-900'
+            activeTab === 'audit' ? 'bg-[#2F5BFF] text-white shadow-xs font-bold' : 'hover:text-slate-900'
           }`}
         >
           Permission Audit Log ({permissionAudits.length})
@@ -214,11 +214,11 @@ function SecurityGuardsContent() {
               placeholder="Search guards by badge ID, name, or gate..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-900 outline-none focus:border-[#6750E8]"
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-900 outline-none focus:border-[#2F5BFF]"
             />
           </div>
 
-          <div className="bg-white rounded-2xl border border-[#ECEAF6] shadow-xs overflow-hidden">
+          <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-xs overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
@@ -248,7 +248,7 @@ function SecurityGuardsContent() {
                       <tr key={g.id} className="hover:bg-slate-50/70">
                         <td className="px-5 py-3.5">
                           <div className="font-bold text-slate-900">{g.full_name}</div>
-                          <div className="font-mono text-[10px] text-[#6750E8] font-bold">
+                          <div className="font-mono text-[10px] text-[#2F5BFF] font-bold">
                             {g.badge_number} · @{g.username}
                           </div>
                         </td>
@@ -321,8 +321,8 @@ function SecurityGuardsContent() {
       {/* ========================================================= */}
       {activeTab === 'permissions' && (
         <div className="space-y-4">
-          <div className="bg-[#F1EEFE] border border-[#D0DEFF] text-[#1E3A8A] rounded-2xl p-4 text-xs flex items-start gap-3">
-            <SlidersHorizontal className="w-4 h-4 text-[#6750E8] shrink-0 mt-0.5" />
+          <div className="bg-[#EEF2FF] border border-[#D0DEFF] text-[#1E3A8A] rounded-2xl p-4 text-xs flex items-start gap-3">
+            <SlidersHorizontal className="w-4 h-4 text-[#2F5BFF] shrink-0 mt-0.5" />
             <div>
               <strong>Guard Permissions Management:</strong> Choose between{' '}
               <strong>Mode 1: Approval Required (Default)</strong> and{' '}
@@ -346,7 +346,7 @@ function SecurityGuardsContent() {
                     <div>
                       <div className="flex items-center gap-2">
                         <h3 className="text-base font-bold text-slate-900">{g.full_name}</h3>
-                        <span className="px-2 py-0.5 rounded bg-slate-100 font-mono text-[10px] font-bold text-[#6750E8]">
+                        <span className="px-2 py-0.5 rounded bg-slate-100 font-mono text-[10px] font-bold text-[#2F5BFF]">
                           {g.badge_number}
                         </span>
                         <span
@@ -372,7 +372,7 @@ function SecurityGuardsContent() {
                         onClick={() => handleModeSwitch(g.id, 'APPROVAL_REQUIRED')}
                         className={`px-3 py-1.5 rounded-lg font-bold transition-all cursor-pointer ${
                           g.permissions.registration_mode === 'APPROVAL_REQUIRED'
-                            ? 'bg-white text-[#6750E8] shadow-xs'
+                            ? 'bg-white text-[#2F5BFF] shadow-xs'
                             : 'text-slate-600'
                         }`}
                       >
@@ -461,7 +461,7 @@ function SecurityGuardsContent() {
                         <label
                           key={item.key}
                           className={`p-3 rounded-xl border flex items-start justify-between gap-2 cursor-pointer transition-all ${
-                            enabled ? 'bg-slate-50 border-[#6750E8]/30' : 'bg-white border-slate-200 opacity-75'
+                            enabled ? 'bg-slate-50 border-[#2F5BFF]/30' : 'bg-white border-slate-200 opacity-75'
                           }`}
                         >
                           <div>
@@ -478,7 +478,7 @@ function SecurityGuardsContent() {
                                 e.target.checked
                               )
                             }
-                            className="w-4 h-4 accent-[#6750E8] mt-0.5 cursor-pointer"
+                            className="w-4 h-4 accent-[#2F5BFF] mt-0.5 cursor-pointer"
                           />
                         </label>
                       );
@@ -495,7 +495,7 @@ function SecurityGuardsContent() {
       {/* TAB 3: GUARD-CREATED RECORDS REVIEW                       */}
       {/* ========================================================= */}
       {activeTab === 'guard_created' && (
-        <div className="bg-white rounded-2xl border border-[#ECEAF6] shadow-xs overflow-hidden">
+        <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-xs overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
@@ -522,7 +522,7 @@ function SecurityGuardsContent() {
                     <tr key={p.id} className="hover:bg-slate-50/70">
                       <td className="px-5 py-3.5">
                         <div className="font-bold text-slate-900">{p.full_name}</div>
-                        <div className="font-mono text-[10px] text-[#6750E8]">{p.person_code} · {p.category}</div>
+                        <div className="font-mono text-[10px] text-[#2F5BFF]">{p.person_code} · {p.category}</div>
                       </td>
                       <td className="px-5 py-3.5">
                         <div className="font-semibold text-slate-800">{p.created_by_name}</div>
@@ -567,7 +567,7 @@ function SecurityGuardsContent() {
       {/* TAB 4: PERMISSION AUDIT LOG                               */}
       {/* ========================================================= */}
       {activeTab === 'audit' && (
-        <div className="bg-white rounded-2xl border border-[#ECEAF6] shadow-xs overflow-hidden">
+        <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-xs overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
@@ -593,7 +593,7 @@ function SecurityGuardsContent() {
                         {new Date(a.timestamp).toLocaleString()}
                       </td>
                       <td className="px-5 py-3 font-bold text-slate-900">{a.action}</td>
-                      <td className="px-5 py-3 font-mono text-[#6750E8]">{a.resource_id}</td>
+                      <td className="px-5 py-3 font-mono text-[#2F5BFF]">{a.resource_id}</td>
                       <td className="px-5 py-3 text-slate-600">{a.actor_email}</td>
                       <td className="px-5 py-3">
                         <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold text-[10px]">
@@ -620,7 +620,7 @@ function SecurityGuardsContent() {
           >
             <div className="flex items-center justify-between pb-2 border-b border-slate-100">
               <div className="flex items-center gap-2">
-                <Shield className="w-5 h-5 text-[#6750E8]" />
+                <Shield className="w-5 h-5 text-[#2F5BFF]" />
                 <h3 className="font-bold text-base text-slate-900">Create Security Guard Account</h3>
               </div>
               <button
@@ -648,7 +648,7 @@ function SecurityGuardsContent() {
                     value={newBadge}
                     onChange={(e) => setNewBadge(e.target.value.toUpperCase())}
                     placeholder="e.g. GRD-101"
-                    className="w-full px-3 py-2.5 rounded-xl border border-slate-200 font-mono uppercase outline-none focus:border-[#6750E8]"
+                    className="w-full px-3 py-2.5 rounded-xl border border-slate-200 font-mono uppercase outline-none focus:border-[#2F5BFF]"
                   />
                 </div>
                 <div>
@@ -659,7 +659,7 @@ function SecurityGuardsContent() {
                     value={newUsername}
                     onChange={(e) => setNewUsername(e.target.value)}
                     placeholder="guard.id"
-                    className="w-full px-3 py-2.5 rounded-xl border border-slate-200 outline-none focus:border-[#6750E8]"
+                    className="w-full px-3 py-2.5 rounded-xl border border-slate-200 outline-none focus:border-[#2F5BFF]"
                   />
                 </div>
               </div>
@@ -672,7 +672,7 @@ function SecurityGuardsContent() {
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
                   placeholder="Officer full name"
-                  className="w-full px-3 py-2.5 rounded-xl border border-slate-200 outline-none focus:border-[#6750E8]"
+                  className="w-full px-3 py-2.5 rounded-xl border border-slate-200 outline-none focus:border-[#2F5BFF]"
                 />
               </div>
 
@@ -694,7 +694,7 @@ function SecurityGuardsContent() {
                           : 'Service Gate 04'
                       );
                     }}
-                    className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white outline-none focus:border-[#6750E8]"
+                    className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white outline-none focus:border-[#2F5BFF]"
                   >
                     <option value="GATE-01">Main Gate 01</option>
                     <option value="GATE-02">Academic Core Gate 02</option>
@@ -707,7 +707,7 @@ function SecurityGuardsContent() {
                   <select
                     value={newRegMode}
                     onChange={(e) => setNewRegMode(e.target.value as any)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white outline-none focus:border-[#6750E8]"
+                    className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white outline-none focus:border-[#2F5BFF]"
                   >
                     <option value="APPROVAL_REQUIRED">Mode 1: Approval Required</option>
                     <option value="DIRECT_PERMISSION">Mode 2: Direct Creation</option>
@@ -726,7 +726,7 @@ function SecurityGuardsContent() {
               </button>
               <button
                 type="submit"
-                className="px-5 py-2 rounded-full text-xs font-bold bg-[#6750E8] text-white shadow-md cursor-pointer"
+                className="px-5 py-2 rounded-full text-xs font-bold bg-[#2F5BFF] text-white shadow-md cursor-pointer"
               >
                 Create Guard
               </button>

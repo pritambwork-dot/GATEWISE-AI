@@ -158,28 +158,28 @@ export default function GatesPage() {
       label: isHi ? 'कुल गेट' : 'Total Gates',
       value: gateOptions.length,
       icon: DoorClosed,
-      accent: 'text-[#17182B]',
+      accent: 'text-[#172B4D]',
       badge: isHi ? 'पंजीकृत' : 'Registered',
     },
     {
       label: isHi ? 'सक्रिय गेट' : 'Active Gates',
       value: gateOptions.length,
       icon: ShieldCheck,
-      accent: 'text-[#6750E8]',
+      accent: 'text-[#2F5BFF]',
       badge: isHi ? 'ऑनलाइन' : 'Operational',
     },
     {
       label: isHi ? 'सफल सत्यापन' : 'Total Successful Verifications',
       value: verifiedFaceEvents.length,
       icon: UserCheck,
-      accent: 'text-[#17182B]',
+      accent: 'text-[#172B4D]',
       badge: isHi ? 'लाइव सिंक' : 'Live Synced',
     },
     {
       label: isHi ? 'आज के सत्यापन' : "Today's Verifications",
       value: todaysCount,
       icon: Sparkles,
-      accent: 'text-[#6750E8]',
+      accent: 'text-[#2F5BFF]',
       badge: isHi ? 'आज' : 'Today',
     },
   ];
@@ -194,10 +194,10 @@ export default function GatesPage() {
       {/* Header Row */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#17182B]">
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#172B4D]">
             {isHi ? 'गेट और परिधि' : 'Gates & Perimeter'}
           </h1>
-          <p className="text-xs sm:text-sm text-[#74758A] mt-1">
+          <p className="text-xs sm:text-sm text-[#64748B] mt-1">
             {isHi
               ? 'गार्ड वेब ऐप टर्मिनलों से लाइव सिंक किए गए गेट-वार फेस सत्यापन रिकॉर्ड।'
               : 'Gate-wise face verification records synced live from Guard Web App terminals.'}
@@ -208,7 +208,7 @@ export default function GatesPage() {
           type="button"
           onClick={handleRefresh}
           disabled={refreshing}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold bg-gradient-to-r from-[#6750E8] to-[#8875F5] text-white shadow-[0_10px_24px_rgba(103,80,232,0.28)] hover:opacity-95 transition-all cursor-pointer self-start"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold bg-gradient-to-r from-[#2F5BFF] to-[#12B5A6] text-white shadow-[0_10px_24px_rgba(47,91,255,0.28)] hover:opacity-95 transition-all cursor-pointer self-start"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
           <span>{isHi ? 'रीफ्रेश करें' : 'Refresh'}</span>
@@ -226,13 +226,13 @@ export default function GatesPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.24, delay: idx * 0.05 }}
               whileHover={{ y: -3 }}
-              className="bg-white rounded-[24px] p-5 border border-[#ECEAF6] shadow-[0_10px_30px_rgba(25,26,46,0.04)] flex flex-col justify-between gap-4"
+              className="bg-white rounded-[24px] p-5 border border-[#E2E8F0] shadow-[0_10px_30px_rgba(10,14,26,0.04)] flex flex-col justify-between gap-4"
             >
               <div className="flex items-start justify-between gap-2">
-                <span className="text-xs font-semibold text-[#74758A] leading-snug">
+                <span className="text-xs font-semibold text-[#64748B] leading-snug">
                   {card.label}
                 </span>
-                <span className="w-9 h-9 rounded-full bg-[#6750E8]/10 text-[#6750E8] flex items-center justify-center shrink-0">
+                <span className="w-9 h-9 rounded-full bg-[#2F5BFF]/10 text-[#2F5BFF] flex items-center justify-center shrink-0">
                   <Icon className="w-4 h-4" />
                 </span>
               </div>
@@ -240,7 +240,7 @@ export default function GatesPage() {
                 <span className={`text-3xl font-extrabold tracking-tight ${card.accent}`}>
                   {card.value}
                 </span>
-                <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#F6F5FB] text-[#6750E8]">
+                <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#F8FAFC] text-[#2F5BFF]">
                   {card.badge}
                 </span>
               </div>
@@ -250,11 +250,11 @@ export default function GatesPage() {
       </div>
 
       {/* Rounded Filter Bar + Gate Chips */}
-      <div className="bg-white rounded-[24px] p-4 border border-[#ECEAF6] shadow-[0_8px_24px_rgba(25,26,46,0.03)] space-y-3">
+      <div className="bg-white rounded-[24px] p-4 border border-[#E2E8F0] shadow-[0_8px_24px_rgba(10,14,26,0.03)] space-y-3">
         <div className="flex flex-col lg:flex-row lg:items-center gap-3">
-          <div className="flex items-center gap-2 text-xs font-bold text-[#17182B] shrink-0 pr-2">
+          <div className="flex items-center gap-2 text-xs font-bold text-[#172B4D] shrink-0 pr-2">
             <span>{isHi ? 'सक्रिय फ़िल्टर' : 'Active filters'}</span>
-            <span className="w-6 h-6 rounded-full bg-[#191A2E] text-white text-[11px] flex items-center justify-center">
+            <span className="w-6 h-6 rounded-full bg-[#0A0E1A] text-white text-[11px] flex items-center justify-center">
               {activeFilterCount}
             </span>
           </div>
@@ -264,7 +264,7 @@ export default function GatesPage() {
             value={gateFilter}
             onChange={(e) => setGateFilter(e.target.value)}
             aria-label={isHi ? 'गेट चुनें' : 'Filter by gate'}
-            className="px-4 py-2.5 rounded-full border border-[#ECEAF6] bg-[#F6F5FB] text-xs font-semibold text-[#17182B] focus:outline-none focus:border-[#6750E8] cursor-pointer"
+            className="px-4 py-2.5 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] text-xs font-semibold text-[#172B4D] focus:outline-none focus:border-[#2F5BFF] cursor-pointer"
           >
             <option value="ALL">{isHi ? 'सभी गेट' : 'All Gates'}</option>
             {gateOptions.map((g) => (
@@ -275,7 +275,7 @@ export default function GatesPage() {
           </select>
 
           {/* Date Range Filter */}
-          <div className="flex items-center gap-1 p-1 rounded-full bg-[#F6F5FB] border border-[#ECEAF6] shrink-0">
+          <div className="flex items-center gap-1 p-1 rounded-full bg-[#F8FAFC] border border-[#E2E8F0] shrink-0">
             {(
               [
                 { id: 'ALL', label: isHi ? 'सभी समय' : 'All Time' },
@@ -289,8 +289,8 @@ export default function GatesPage() {
                 onClick={() => setDateFilter(opt.id)}
                 className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                   dateFilter === opt.id
-                    ? 'bg-gradient-to-r from-[#6750E8] to-[#8875F5] text-white shadow-xs'
-                    : 'text-[#74758A] hover:text-[#17182B]'
+                    ? 'bg-gradient-to-r from-[#2F5BFF] to-[#12B5A6] text-white shadow-xs'
+                    : 'text-[#64748B] hover:text-[#172B4D]'
                 }`}
               >
                 {opt.label}
@@ -300,7 +300,7 @@ export default function GatesPage() {
 
           {/* Search Box */}
           <div className="relative flex-1">
-            <Search className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-[#74758A]" />
+            <Search className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-[#64748B]" />
             <input
               type="text"
               placeholder={
@@ -310,7 +310,7 @@ export default function GatesPage() {
               }
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 rounded-full border border-[#ECEAF6] bg-[#F6F5FB] text-xs sm:text-sm text-[#17182B] placeholder:text-[#74758A] focus:outline-none focus:bg-white focus:border-[#6750E8]"
+              className="w-full pl-10 pr-4 py-2.5 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] text-xs sm:text-sm text-[#172B4D] placeholder:text-[#64748B] focus:outline-none focus:bg-white focus:border-[#2F5BFF]"
             />
           </div>
         </div>
@@ -326,14 +326,14 @@ export default function GatesPage() {
                 onClick={() => setGateFilter(active ? 'ALL' : g)}
                 className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                   active
-                    ? 'bg-[#191A2E] text-white shadow-xs'
-                    : 'bg-[#F6F5FB] text-[#17182B] hover:bg-[#ECEAF6]'
+                    ? 'bg-[#0A0E1A] text-white shadow-xs'
+                    : 'bg-[#F8FAFC] text-[#172B4D] hover:bg-[#E2E8F0]'
                 }`}
               >
                 <span className="font-mono">{g}</span>
                 <span
                   className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                    active ? 'bg-[#6750E8] text-white' : 'bg-white text-[#6750E8]'
+                    active ? 'bg-[#2F5BFF] text-white' : 'bg-white text-[#2F5BFF]'
                   }`}
                 >
                   {gateCounts[g] ?? 0}
@@ -345,12 +345,12 @@ export default function GatesPage() {
       </div>
 
       {/* FINNOVA Signature Dark-Navy & Electric-Violet Split-Panel */}
-      <div className="bg-[#191A2E] rounded-[28px] p-4 sm:p-6 shadow-[0_24px_60px_rgba(25,26,46,0.18)] grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div className="bg-[#0A0E1A] rounded-[28px] p-4 sm:p-6 shadow-[0_24px_60px_rgba(10,14,26,0.18)] grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Left List: Gate-Wise Face Verification Feed */}
         <div className="lg:col-span-5 flex flex-col gap-3">
           <div className="flex items-center justify-between px-2 pt-1">
             <h2 className="text-sm font-bold text-white flex items-center gap-2">
-              <DoorClosed className="w-4 h-4 text-[#8875F5]" />
+              <DoorClosed className="w-4 h-4 text-[#12B5A6]" />
               <span>
                 {isHi ? 'गेट-वार सत्यापन रिकॉर्ड' : 'Gate Verification Activity'}
               </span>
@@ -386,7 +386,7 @@ export default function GatesPage() {
                     whileHover={{ x: 2 }}
                     className={`w-full text-left rounded-2xl p-3.5 transition-all cursor-pointer flex items-center justify-between gap-3 ${
                       isSelected
-                        ? 'bg-gradient-to-r from-[#6750E8] to-[#8875F5] text-white shadow-[0_12px_28px_rgba(103,80,232,0.38)]'
+                        ? 'bg-gradient-to-r from-[#2F5BFF] to-[#12B5A6] text-white shadow-[0_12px_28px_rgba(47,91,255,0.38)]'
                         : 'bg-[#22243D] hover:bg-[#2A2C4A] text-white'
                     }`}
                   >
@@ -395,14 +395,14 @@ export default function GatesPage() {
                         <img
                           src={photoUrl}
                           alt={ev.person_name || 'Person'}
-                          className="w-10 h-10 rounded-full object-cover shrink-0 ring-2 ring-white/25 bg-[#191A2E]"
+                          className="w-10 h-10 rounded-full object-cover shrink-0 ring-2 ring-white/25 bg-[#0A0E1A]"
                         />
                       ) : (
                         <span
                           className={`w-10 h-10 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
                             isSelected
                               ? 'bg-white/20 text-white'
-                              : 'bg-[#6750E8]/25 text-[#B4A9FF]'
+                              : 'bg-[#2F5BFF]/25 text-[#93B4FF]'
                           }`}
                         >
                           {initials}
@@ -426,7 +426,7 @@ export default function GatesPage() {
                       <span
                         className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
                           isSelected
-                            ? 'bg-white text-[#6750E8]'
+                            ? 'bg-white text-[#2F5BFF]'
                             : 'bg-white/10 text-emerald-300'
                         }`}
                       >
@@ -448,7 +448,7 @@ export default function GatesPage() {
         </div>
 
         {/* Right Panel: Selected Verification Detail Card */}
-        <div className="lg:col-span-7 bg-gradient-to-br from-[#6750E8] via-[#7A63EE] to-[#5641D6] rounded-[22px] p-6 sm:p-8 text-white flex flex-col justify-between min-h-[380px] shadow-[0_18px_40px_rgba(103,80,232,0.32)]">
+        <div className="lg:col-span-7 bg-gradient-to-br from-[#2F5BFF] via-[#2454E0] to-[#10266B] rounded-[22px] p-6 sm:p-8 text-white flex flex-col justify-between min-h-[380px] shadow-[0_18px_40px_rgba(47,91,255,0.32)]">
           <AnimatePresence mode="wait">
             {selectedEvent ? (() => {
               const selectedPerson = findPerson(selectedEvent);
@@ -471,7 +471,7 @@ export default function GatesPage() {
                       <img
                         src={selectedPhotoUrl}
                         alt={selectedEvent.person_name || 'Verified Person'}
-                        className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover shrink-0 ring-2 ring-white/40 shadow-lg bg-[#191A2E]"
+                        className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover shrink-0 ring-2 ring-white/40 shadow-lg bg-[#0A0E1A]"
                       />
                     ) : (
                       <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center text-2xl font-extrabold text-white shrink-0 ring-2 ring-white/25">
@@ -498,7 +498,7 @@ export default function GatesPage() {
                     </div>
                   </div>
 
-                  <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white text-[#6750E8] text-xs font-extrabold self-start sm:self-center shadow-sm shrink-0">
+                  <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white text-[#2F5BFF] text-xs font-extrabold self-start sm:self-center shadow-sm shrink-0">
                     <CheckCircle2 className="w-4 h-4" />
                     {isHi ? 'सत्यापित प्रवेश' : 'Verified'}
                   </span>
