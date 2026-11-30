@@ -218,8 +218,8 @@ export interface FaceMatchResult {
 
 export const FACE_MATCH_THRESHOLDS = {
   EMBEDDING_DIM: 128,
-  MATCH_COSINE: 0.958, // Equivalent to L2 <= 0.290 on unit ResNet-34 128-D descriptors
-  CANDIDATE_COSINE: 0.925, // Equivalent to L2 <= 0.387 (manual review band)
+  MATCH_COSINE: 0.900, // 90.0% cosine similarity required for confirmed verification
+  CANDIDATE_COSINE: 0.850, // 85.0% - 89.9% routes to manual guard review
   MIN_TOP2_MARGIN: 0.015, // Minimum cosine separation between #1 person and #2 person
 };
 
