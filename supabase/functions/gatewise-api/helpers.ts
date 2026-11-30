@@ -450,3 +450,179 @@ export async function sha256Hex(text: string): Promise<string> {
     .map((b) => b.toString(16).padStart(2, "0"))
     .join("");
 }
+
+async function deriveAesKey(secret: string): Promise<CryptoKey> {
+  const rawHash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`gw-bio:${secret}`));
+  return crypto.subtle.importKey("raw", rawHash, { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
+}
+
+export async function encryptBiometricTemplate(plaintext: string, secret: string): Promise<string> {
+  const key = await deriveAesKey(secret);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const encoded = new TextEncoder().encode(plaintext);
+  const cipher = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, encoded);
+  return `${toBase64Url(iv)}.${toBase64Url(new Uint8Array(cipher))}`;
+}
+
+export async function decryptBiometricTemplate(ciphertext: string, secret: string): Promise<string | null> {
+  try {
+    const parts = ciphertext.split(".");
+    if (parts.length !== 2) return null;
+    const iv = fromBase64Url(parts[0]);
+    const data = fromBase64Url(parts[1]);
+    const key = await deriveAesKey(secret);
+    const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, data);
+    return new TextDecoder().decode(plain);
+  } catch {
+    return null;
+  }
+}
+
+export const IRIS_MATCH_THRESHOLDS = {
+  TEMPLATE_HEX_LEN: 512, // 2048-bit Gabor-phase template
+  MAX_HAMMING_DISTANCE: 0.32, // <= 0.32 fractional Hamming distance for VERIFIED
+  CANDIDATE_HAMMING_DISTANCE: 0.38, // 0.32 < HD <= 0.38 -> MANUAL_REVIEW_REQUIRED
+  MIN_TOP2_MARGIN: 0.04, // Minimum HD separation between #1 and #2 person
+};
+
+const POPCOUNT_4BIT = [0, 1, 1, 2, 1, 2, 2, 3, 1, 2, 2, 3, 2, 3, 3, 4];
+
+export function computeIrisHammingDistance(hexA: string, hexB: string): number {
+  if (
+    !hexA ||
+    !hexB ||
+    hexA.length !== IRIS_MATCH_THRESHOLDS.TEMPLATE_HEX_LEN ||
+    hexB.length !== IRIS_MATCH_THRESHOLDS.TEMPLATE_HEX_LEN
+  ) {
+    return 1.0;
+  }
+  let diffBits = 0;
+  for (let i = 0; i < hexA.length; i++) {
+    const a = parseInt(hexA[i], 16);
+    const b = parseInt(hexB[i], 16);
+    if (Number.isNaN(a) || Number.isNaN(b)) return 1.0;
+    diffBits += POPCOUNT_4BIT[a ^ b];
+  }
+  return diffBits / (hexA.length * 4);
+}
+
+export interface GalleryIrisRow {
+  id?: string;
+  person_id: string;
+  eye_side?: string;
+  template_encrypted: string;
+  is_active?: boolean;
+  consent_granted?: boolean;
+  persons?: Record<string, unknown> | null;
+}
+
+export async function matchIrisGallery(
+  queryHex: string,
+  irisRows: GalleryIrisRow[],
+  secret: string,
+  thresholds = IRIS_MATCH_THRESHOLDS,
+): Promise<FaceMatchResult> {
+  if (!queryHex || queryHex.length !== thresholds.TEMPLATE_HEX_LEN || !/^[0-9a-f]+$/i.test(queryHex)) {
+    return {
+      status: "NOT_MATCHED",
+      matchedPerson: null,
+      matchedPersonId: null,
+      matchedPhotoId: null,
+      bestScore: 0,
+      secondBestScore: null,
+      margin: null,
+      euclideanDistance: null,
+      confidencePct: 0,
+      reason: "Invalid 2048-bit iris template format.",
+    };
+  }
+
+  const bestByPerson = new Map<
+    string,
+    { personId: string; person: Record<string, unknown>; hd: number }
+  >();
+
+  for (const row of irisRows) {
+    if (row.is_active === false || row.consent_granted === false) continue;
+    const personId = String(row.person_id || "").trim();
+    const person = row.persons || null;
+    if (!personId || !person) continue;
+    if (person.id && String(person.id) !== personId) continue;
+
+    const storedHex = await decryptBiometricTemplate(row.template_encrypted, secret);
+    if (!storedHex) continue;
+
+    const hd = computeIrisHammingDistance(queryHex.toLowerCase(), storedHex.toLowerCase());
+    const existing = bestByPerson.get(personId);
+    if (!existing || hd < existing.hd) {
+      bestByPerson.set(personId, { personId, person, hd });
+    }
+  }
+
+  const ranked = Array.from(bestByPerson.values()).sort((a, b) => a.hd - b.hd);
+  if (ranked.length === 0) {
+    return {
+      status: "NOT_MATCHED",
+      matchedPerson: null,
+      matchedPersonId: null,
+      matchedPhotoId: null,
+      bestScore: 0,
+      secondBestScore: null,
+      margin: null,
+      euclideanDistance: null,
+      confidencePct: 0,
+      reason: "No consented iris templates enrolled in gallery.",
+    };
+  }
+
+  const top1 = ranked[0];
+  const top2 = ranked.length > 1 ? ranked[1] : null;
+  const margin = top2 ? Number((top2.hd - top1.hd).toFixed(6)) : null;
+  const confidencePct = Math.round(Math.max(0, Math.min(1, 1 - top1.hd)) * 1000) / 10;
+
+  if (top1.hd > thresholds.CANDIDATE_HAMMING_DISTANCE) {
+    return {
+      status: "NOT_MATCHED",
+      matchedPerson: null,
+      matchedPersonId: null,
+      matchedPhotoId: null,
+      bestScore: Number((1 - top1.hd).toFixed(4)),
+      secondBestScore: top2 ? Number((1 - top2.hd).toFixed(4)) : null,
+      margin,
+      euclideanDistance: Number(top1.hd.toFixed(4)),
+      confidencePct,
+      reason: "Iris template did not match any enrolled identity.",
+    };
+  }
+
+  const hasClearMargin = margin === null || margin >= thresholds.MIN_TOP2_MARGIN;
+  if (top1.hd <= thresholds.MAX_HAMMING_DISTANCE && hasClearMargin) {
+    return {
+      status: "MATCHED",
+      matchedPerson: top1.person,
+      matchedPersonId: top1.personId,
+      matchedPhotoId: null,
+      bestScore: Number((1 - top1.hd).toFixed(4)),
+      secondBestScore: top2 ? Number((1 - top2.hd).toFixed(4)) : null,
+      margin,
+      euclideanDistance: Number(top1.hd.toFixed(4)),
+      confidencePct,
+      reason: null,
+    };
+  }
+
+  return {
+    status: "LOW_CONFIDENCE",
+    matchedPerson: top1.person,
+    matchedPersonId: top1.personId,
+    matchedPhotoId: null,
+    bestScore: Number((1 - top1.hd).toFixed(4)),
+    secondBestScore: top2 ? Number((1 - top2.hd).toFixed(4)) : null,
+    margin,
+    euclideanDistance: Number(top1.hd.toFixed(4)),
+    confidencePct,
+    reason: !hasClearMargin
+      ? "Ambiguous iris match between multiple candidates — manual guard verification required."
+      : `Uncertain iris match (HD ${top1.hd.toFixed(3)} > ${thresholds.MAX_HAMMING_DISTANCE}) — manual guard verification required.`,
+  };
+}

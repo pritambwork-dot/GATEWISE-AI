@@ -184,3 +184,71 @@ def test_zero_variance_and_bad_dimension_rejected():
     ]
     assert match_face_gallery([0.0] * 128, gallery)["status"] == "NOT_MATCHED"
     assert match_face_gallery([0.1] * 64, gallery)["status"] == "NOT_MATCHED"
+
+
+# --- Iris Fallback & Multimodal Threshold Separation Tests ---
+IRIS_HEX_LEN = 512
+IRIS_MAX_HD = 0.32
+IRIS_CANDIDATE_HD = 0.38
+IRIS_MIN_MARGIN = 0.04
+
+
+def iris_hamming_distance(hex_a: str, hex_b: str) -> float:
+    if len(hex_a) != IRIS_HEX_LEN or len(hex_b) != IRIS_HEX_LEN:
+        return 1.0
+    diff = sum(bin(int(a, 16) ^ int(b, 16)).count("1") for a, b in zip(hex_a, hex_b))
+    return diff / (IRIS_HEX_LEN * 4)
+
+
+def match_iris_gallery(query_hex: str, iris_rows: List[Dict[str, Any]]) -> Dict[str, Any]:
+    if len(query_hex) != IRIS_HEX_LEN:
+        return {"status": "NOT_MATCHED", "matched_person_id": None}
+    best: Dict[str, Dict[str, Any]] = {}
+    for row in iris_rows:
+        if not row.get("is_active", True) or not row.get("consent_granted", False):
+            continue
+        pid = str(row["person_id"])
+        person = row.get("persons") or {}
+        if person.get("id") and str(person["id"]) != pid:
+            continue
+        hd = iris_hamming_distance(query_hex, row["template_hex"])
+        if pid not in best or hd < best[pid]["hd"]:
+            best[pid] = {"person_id": pid, "hd": hd}
+    ranked = sorted(best.values(), key=lambda x: x["hd"])
+    if not ranked:
+        return {"status": "NOT_MATCHED", "matched_person_id": None}
+    top1 = ranked[0]
+    top2 = ranked[1] if len(ranked) > 1 else None
+    margin = round(top2["hd"] - top1["hd"], 6) if top2 else None
+    if top1["hd"] > IRIS_CANDIDATE_HD:
+        return {"status": "NOT_MATCHED", "matched_person_id": None, "hd": top1["hd"]}
+    if top1["hd"] <= IRIS_MAX_HD and (margin is None or margin >= IRIS_MIN_MARGIN):
+        return {"status": "MATCHED", "matched_person_id": top1["person_id"], "hd": top1["hd"], "margin": margin}
+    return {"status": "LOW_CONFIDENCE", "matched_person_id": top1["person_id"], "hd": top1["hd"], "margin": margin}
+
+
+def test_iris_match_requires_consent_and_immutable_person_id():
+    t1 = "a" * 512
+    t2 = "5" * 512
+    gallery = [
+        {"person_id": "p-001", "template_hex": t1, "consent_granted": True, "is_active": True, "persons": {"id": "p-001"}},
+        {"person_id": "p-002", "template_hex": t2, "consent_granted": False, "is_active": True, "persons": {"id": "p-002"}},
+    ]
+    res1 = match_iris_gallery(t1, gallery)
+    assert res1["status"] == "MATCHED"
+    assert res1["matched_person_id"] == "p-001"
+    # Unconsented iris template must never match
+    res2 = match_iris_gallery(t2, gallery)
+    assert res2["status"] == "NOT_MATCHED"
+
+
+def test_iris_and_face_thresholds_remain_independent():
+    t1 = "f" * 512
+    # Flip > 40% of nibbles so HD > 0.38 -> NOT_MATCHED
+    unknown = ("0" * 256) + ("f" * 256)
+    gallery = [
+        {"person_id": "p-001", "template_hex": t1, "consent_granted": True, "is_active": True, "persons": {"id": "p-001"}},
+    ]
+    res = match_iris_gallery(unknown, gallery)
+    assert res["status"] == "NOT_MATCHED"
+    assert res["matched_person_id"] is None

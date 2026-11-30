@@ -372,5 +372,9 @@ export interface VerificationResult {
     | 'MANUAL_REVIEW_REQUIRED';
   timestamp: string;
   failure_reason?: string;
+  modality_used?: 'FACE' | 'IRIS' | 'VEHICLE' | 'MANUAL_GUARD';
+  error_code?: string;
+  iris_fallback_recommended?: boolean;
+  iris_hamming_distance?: number;
 }
 

@@ -39,7 +39,13 @@ import {
   extractFaceDescriptorFromDataUrl,
   preloadFaceVisionModels,
   verifyLiveCameraLiveness,
+  FaceErrorCode,
 } from '@/lib/biometrics';
+import {
+  detectNirIrisHardware,
+  captureAndExtractIrisTemplate,
+  NirHardwareStatus,
+} from '@/lib/iris';
 import { captureAndReadPlateFromVideo } from '@/lib/anpr';
 import {
   VerificationEvent,
@@ -234,6 +240,21 @@ export const GuardWebApp: React.FC<GuardWebAppProps> = ({ embedded = false, onEv
   const [currentResult, setCurrentResult] = useState<VerificationResult | null>(null);
   const [cameraActive, setCameraActive] = useState<boolean>(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
+  const [cvState, setCvState] = useState<
+    | 'INITIALIZING CAMERA'
+    | 'DETECTING FACE'
+    | 'ANALYZING FACE'
+    | 'FACE MATCH FOUND'
+    | 'FACE RECOGNITION FAILED'
+    | 'STARTING IRIS SCAN'
+    | 'IRIS SCAN IN PROGRESS'
+    | 'IDENTITY VERIFIED'
+    | 'UNKNOWN PERSON'
+    | 'MANUAL VERIFICATION REQUIRED'
+  >('INITIALIZING CAMERA');
+  const [faceErrorState, setFaceErrorState] = useState<{ code: FaceErrorCode; message: string } | null>(null);
+  const [nirHardware, setNirHardware] = useState<NirHardwareStatus | null>(null);
+  const [irisScanning, setIrisScanning] = useState<boolean>(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
@@ -544,12 +565,19 @@ export const GuardWebApp: React.FC<GuardWebAppProps> = ({ embedded = false, onEv
     if (!file) return;
     const ext = await extractFaceDescriptorFromFile(file);
     if (!ext.ok || !ext.dataUrl) {
-      setLiveSyncToast(ext.error || 'Invalid or blurry photo captured.');
+      const code: FaceErrorCode = ext.errorCode || 'LOW_IMAGE_QUALITY';
+      const msg = ext.error || 'Invalid or blurry photo captured.';
+      setCvState('FACE RECOGNITION FAILED');
+      setFaceErrorState({ code, message: msg });
+      setLiveSyncToast(`[${code}] ${msg}`);
       setCapturedFacePreview(null);
       setCapturedFaceEmbedding(undefined);
       setCapturedFaceQuality(ext.qualityScore ?? 10);
+      detectNirIrisHardware().then(setNirHardware).catch(() => {});
       return;
     }
+    setFaceErrorState(null);
+    setCvState('ANALYZING FACE');
     setCapturedFacePreview(ext.dataUrl);
     setCapturedFaceEmbedding(ext.embedding);
     setCapturedFaceQuality(ext.qualityScore ?? 85);
@@ -576,6 +604,12 @@ export const GuardWebApp: React.FC<GuardWebAppProps> = ({ embedded = false, onEv
   }> => {
     const videoEl = videoRef.current;
     if (!videoEl || !cameraActive || videoEl.videoWidth === 0 || videoEl.readyState < 2) {
+      setCvState('FACE RECOGNITION FAILED');
+      setFaceErrorState({
+        code: 'CAMERA_UNAVAILABLE',
+        message: 'Live camera frame is not ready yet. Allow camera access or use Native Camera / Photo.',
+      });
+      detectNirIrisHardware().then(setNirHardware).catch(() => {});
       return {
         ok: false,
         error:
@@ -584,7 +618,20 @@ export const GuardWebApp: React.FC<GuardWebAppProps> = ({ embedded = false, onEv
             : 'कैमरा फ्रेम तैयार नहीं है। अनुमति दें या "कैमरा / फोटो" दबाएँ।',
       };
     }
+    setCvState('DETECTING FACE');
+    setFaceErrorState(null);
     const liveness = await verifyLiveCameraLiveness(videoEl);
+    if (!liveness.livenessVerified) {
+      const livenessMsg = liveness.reason || 'Liveness/anti-spoofing check failed.';
+      setCvState('FACE RECOGNITION FAILED');
+      setFaceErrorState({ code: 'LIVENESS_CHECK_FAILED', message: livenessMsg });
+      detectNirIrisHardware().then(setNirHardware).catch(() => {});
+      return {
+        ok: false,
+        error: `[LIVENESS_CHECK_FAILED] ${livenessMsg}`,
+      };
+    }
+    setCvState('ANALYZING FACE');
     const maxDim = 720;
     const vw = videoEl.videoWidth;
     const vh = videoEl.videoHeight;
@@ -594,15 +641,22 @@ export const GuardWebApp: React.FC<GuardWebAppProps> = ({ embedded = false, onEv
     canvas.height = Math.max(48, Math.round(vh * scale));
     const ctx = canvas.getContext('2d');
     if (!ctx) {
+      setCvState('FACE RECOGNITION FAILED');
+      setFaceErrorState({ code: 'MODEL_INFERENCE_FAILED', message: 'Unable to initialize camera frame canvas.' });
       return { ok: false, error: 'Unable to initialize camera frame canvas.' };
     }
     ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
     const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
     const ext = await extractFaceDescriptorFromDataUrl(dataUrl);
     if (!ext.ok) {
+      const code: FaceErrorCode = ext.errorCode || 'FACE_NOT_DETECTED';
+      const msg = ext.error || 'Captured frame was blurry or too dark. Hold steady and retry.';
+      setCvState('FACE RECOGNITION FAILED');
+      setFaceErrorState({ code, message: msg });
+      detectNirIrisHardware().then(setNirHardware).catch(() => {});
       return {
         ok: false,
-        error: ext.error || 'Captured frame was blurry or too dark. Hold steady and retry.',
+        error: `[${code}] ${msg}`,
       };
     }
     setCapturedFacePreview(ext.dataUrl || dataUrl);
@@ -621,15 +675,66 @@ export const GuardWebApp: React.FC<GuardWebAppProps> = ({ embedded = false, onEv
     setCapturedFacePreview(null);
     setCapturedFaceEmbedding(undefined);
     setCapturedFaceQuality(null);
+    setFaceErrorState(null);
+    setNirHardware(null);
   };
 
   const startFaceScan = () => {
     setCameraError(null);
     resetCapturedFace();
+    setCvState('INITIALIZING CAMERA');
     if (!embedded) {
       preloadFaceVisionModels().catch(() => {});
     }
     setVerificationStage('viewfinder_face');
+  };
+
+  const handleIrisFallbackVerification = async () => {
+    setCvState('STARTING IRIS SCAN');
+    const hw = await detectNirIrisHardware();
+    setNirHardware(hw);
+    if (!hw.supported || !hw.hardwareId) {
+      setCvState('MANUAL VERIFICATION REQUIRED');
+      setLiveSyncToast(hw.reason);
+      return;
+    }
+    const videoEl = videoRef.current;
+    if (!videoEl || !cameraActive) {
+      setCvState('MANUAL VERIFICATION REQUIRED');
+      setLiveSyncToast('NIR iris camera stream is not active. Proceed with Manual Guard Verification.');
+      return;
+    }
+    setIrisScanning(true);
+    setCvState('IRIS SCAN IN PROGRESS');
+    try {
+      const irisCap = await captureAndExtractIrisTemplate(videoEl, hw.hardwareId, 'BOTH');
+      if (!irisCap.ok || !irisCap.templateBitsHex) {
+        setCvState('MANUAL VERIFICATION REQUIRED');
+        setLiveSyncToast(irisCap.error || 'Iris quality insufficient. Use Manual Guard Verification.');
+        return;
+      }
+      const result = await liveSync.verifyIrisFallback({
+        template_bits_hex: irisCap.templateBitsHex,
+        nir_hardware_id: hw.hardwareId,
+        gate_id: activeOfficer.gateCode,
+        direction: 'ENTRY',
+      });
+      setCurrentResult(result);
+      setEvents(liveSync.getEvents());
+      if (result.case_outcome === 'CASE_1_VERIFIED') {
+        setCvState('IDENTITY VERIFIED');
+      } else if (result.case_outcome === 'CASE_3_NOT_VERIFIED') {
+        setCvState('UNKNOWN PERSON');
+      } else {
+        setCvState('MANUAL VERIFICATION REQUIRED');
+      }
+      setVerificationStage('outcome');
+    } catch (err: any) {
+      setCvState('MANUAL VERIFICATION REQUIRED');
+      setLiveSyncToast(err?.message || 'Iris verification error — use Manual Guard Verification.');
+    } finally {
+      setIrisScanning(false);
+    }
   };
 
   const handleAutoReadPlateFromCamera = async (): Promise<string | undefined> => {
@@ -725,10 +830,25 @@ export const GuardWebApp: React.FC<GuardWebAppProps> = ({ embedded = false, onEv
       setVerifyingStep(4);
       setCurrentResult(result);
       setEvents(liveSync.getEvents());
+      if (result.case_outcome === 'CASE_1_VERIFIED') {
+        setCvState('IDENTITY VERIFIED');
+        setFaceErrorState(null);
+      } else if (result.case_outcome === 'CASE_3_NOT_VERIFIED') {
+        setCvState('UNKNOWN PERSON');
+        detectNirIrisHardware().then(setNirHardware).catch(() => {});
+      } else {
+        setCvState('MANUAL VERIFICATION REQUIRED');
+        detectNirIrisHardware().then(setNirHardware).catch(() => {});
+      }
       setVerificationStage('outcome');
     } catch (err: any) {
+      const msg = String(err?.message || 'Verification engine error.');
+      const isNetwork = /network|fetch|timeout|unreachable/i.test(msg);
+      const errCode: FaceErrorCode = isNetwork ? 'NETWORK_ERROR' : 'DATABASE_LOOKUP_FAILED';
+      setCvState('FACE RECOGNITION FAILED');
+      setFaceErrorState({ code: errCode, message: msg });
       setVerificationStage('idle');
-      setLiveSyncToast(err?.message || 'Verification engine error.');
+      setLiveSyncToast(`[${errCode}] ${msg}`);
     }
   };
 
@@ -1943,12 +2063,41 @@ export const GuardWebApp: React.FC<GuardWebAppProps> = ({ embedded = false, onEv
                 <div className="w-1.5 h-1.5 rounded-full bg-[#12B5A6] absolute bottom-24 right-18" />
               </div>
 
+              {/* Live CV State & Error Banner */}
+              <div className="relative z-10 mt-3 flex flex-col items-center gap-2 max-w-xs w-full px-3">
+                <span className="px-3 py-1 rounded-full bg-black/70 border border-white/15 text-[10px] font-mono tracking-wider uppercase text-[#12B5A6]">
+                  {scanningFace ? 'ANALYZING FACE' : cameraActive ? cvState : 'INITIALIZING CAMERA'}
+                </span>
+                {faceErrorState && (
+                  <div className="w-full rounded-xl bg-[#C93338]/20 border border-[#C93338]/50 p-2.5 text-center space-y-1.5">
+                    <div className="text-[10px] font-mono font-bold text-[#FF8A8E]">
+                      FACE RECOGNITION FAILED · {faceErrorState.code}
+                    </div>
+                    <p className="text-[11px] text-white/90 leading-snug">{faceErrorState.message}</p>
+                    <button
+                      type="button"
+                      onClick={handleIrisFallbackVerification}
+                      disabled={irisScanning}
+                      className="mt-1 w-full py-1.5 px-3 rounded-full bg-[#2F5BFF] hover:bg-[#254EDB] text-white text-[11px] font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                      <Eye className="w-3.5 h-3.5" />
+                      <span>{irisScanning ? 'IRIS SCAN IN PROGRESS...' : 'Try Iris Fallback Verification'}</span>
+                    </button>
+                    {nirHardware && !nirHardware.supported && (
+                      <div className="text-[10px] text-[#FFB547] leading-tight pt-0.5">
+                        {nirHardware.reason}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+
               {cameraError ? (
-                <div className="relative z-10 mt-4 mx-4 px-3 py-2 rounded-2xl bg-rose-950/90 border border-rose-400/40 text-rose-100 text-[11px] font-medium text-center max-w-xs">
+                <div className="relative z-10 mt-2 mx-4 px-3 py-2 rounded-2xl bg-rose-950/90 border border-rose-400/40 text-rose-100 text-[11px] font-medium text-center max-w-xs">
                   {cameraError}
                 </div>
               ) : (
-                <p className="relative z-10 text-xs text-white/90 font-medium text-center mt-4 bg-black/60 px-3 py-1.5 rounded-full">
+                <p className="relative z-10 text-xs text-white/90 font-medium text-center mt-2 bg-black/60 px-3 py-1.5 rounded-full">
                   {cameraActive
                     ? lang === 'en'
                       ? 'Centre face in the oval & tap shutter to verify.'
@@ -2195,7 +2344,12 @@ export const GuardWebApp: React.FC<GuardWebAppProps> = ({ embedded = false, onEv
 
               <div>
                 <span className="text-[10px] font-mono tracking-widest uppercase opacity-70 block">
-                  STATUS
+                  {currentResult.case_outcome === 'CASE_1_VERIFIED'
+                    ? 'IDENTITY VERIFIED'
+                    : currentResult.case_outcome === 'CASE_3_NOT_VERIFIED'
+                    ? 'UNKNOWN PERSON'
+                    : 'MANUAL VERIFICATION REQUIRED'}
+                  {currentResult.modality_used ? ` · ${currentResult.modality_used}` : ''}
                 </span>
                 <h2
                   className={`text-2xl font-extrabold tracking-tight ${
@@ -2208,6 +2362,11 @@ export const GuardWebApp: React.FC<GuardWebAppProps> = ({ embedded = false, onEv
                 >
                   {currentResult.status_title}
                 </h2>
+                {currentResult.error_code && (
+                  <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-white/10 text-[10px] font-mono text-[#FFB547]">
+                    {currentResult.error_code}
+                  </span>
+                )}
                 <p className="text-xs text-white/70 mt-1 max-w-xs leading-relaxed">
                   {currentResult.case_outcome === 'CASE_1_VERIFIED'
                     ? lang === 'en'
@@ -2226,12 +2385,27 @@ export const GuardWebApp: React.FC<GuardWebAppProps> = ({ embedded = false, onEv
             <div className="my-3 p-4 rounded-[22px] bg-white/[0.04] border border-white/10 space-y-2.5 text-xs">
               {currentResult.person && (
                 <>
+                  {currentResult.person.photo_url && (
+                    <div className="flex items-center gap-3 pb-2 border-b border-white/10">
+                      <img
+                        src={currentResult.person.photo_url}
+                        alt={currentResult.person.name}
+                        className="w-12 h-12 rounded-xl object-cover border border-white/20 shrink-0"
+                      />
+                      <div className="min-w-0">
+                        <div className="font-bold text-sm truncate">{currentResult.person.name}</div>
+                        <div className="text-[11px] font-mono text-white/60 truncate">
+                          {currentResult.person.id} · {currentResult.person.category}
+                        </div>
+                      </div>
+                    </div>
+                  )}
                   <div className="flex justify-between py-1 border-b border-white/5">
                     <span className="text-white/60">Person:</span>
                     <span className="font-bold">{currentResult.person.name}</span>
                   </div>
                   <div className="flex justify-between py-1 border-b border-white/5">
-                    <span className="text-white/60">Face:</span>
+                    <span className="text-white/60">{currentResult.modality_used === 'IRIS' ? 'Iris:' : 'Face:'}</span>
                     <span className={currentResult.person.face_matched ? 'text-[#1FB36B] font-bold' : 'text-[#C93338] font-bold'}>
                       {currentResult.person.face_matched ? 'Match found' : 'No match'}
                       {currentResult.person.confidence_score ? ` (${(currentResult.person.confidence_score > 1 ? currentResult.person.confidence_score : currentResult.person.confidence_score * 100).toFixed(1)}%)` : ''}
@@ -2340,28 +2514,55 @@ export const GuardWebApp: React.FC<GuardWebAppProps> = ({ embedded = false, onEv
                 </>
               )}
 
-              {/* MANUAL REVIEW (POOR LIGHTING / MULTIPLE FACES) */}
+              {/* MANUAL REVIEW (POOR LIGHTING / MULTIPLE FACES / IRIS FALLBACK) */}
               {currentResult.case_outcome === 'MANUAL_REVIEW_REQUIRED' && (
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setVerificationStage('idle');
-                      setCurrentResult(null);
-                      resetCapturedFace();
-                    }}
-                    className="py-3 rounded-full bg-[#FFB547] text-black font-extrabold text-xs flex items-center justify-center gap-1 cursor-pointer"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5" />
-                    <span>{lang === 'en' ? 'Retry Scan' : 'पुनः प्रयास'}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleConfirmDecision('DENY_ENTRY')}
-                    className="py-3 rounded-full bg-[#C93338]/20 border border-[#C93338]/40 text-[#C93338] font-bold text-xs cursor-pointer"
-                  >
-                    <span>{lang === 'en' ? 'Escalate / Deny' : 'अस्वीकृत'}</span>
-                  </button>
+                <div className="space-y-2">
+                  {currentResult.iris_fallback_recommended && (
+                    <div className="p-2.5 rounded-2xl bg-white/[0.05] border border-white/10 space-y-1.5 text-xs">
+                      <div className="flex items-center justify-between">
+                        <span className="font-semibold text-[#93B4FF]">Automatic Iris Fallback</span>
+                        <span className="text-[10px] font-mono text-white/60">
+                          {nirHardware?.supported ? 'NIR READY' : 'NIR UNAVAILABLE'}
+                        </span>
+                      </div>
+                      {nirHardware?.supported ? (
+                        <button
+                          type="button"
+                          onClick={handleIrisFallbackVerification}
+                          disabled={irisScanning}
+                          className="w-full py-2.5 rounded-full bg-[#2F5BFF] text-white font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                          <span>{irisScanning ? 'IRIS SCAN IN PROGRESS...' : 'Start NIR Iris Verification'}</span>
+                        </button>
+                      ) : (
+                        <p className="text-[11px] text-[#FFB547] leading-snug">
+                          {nirHardware?.reason || 'NIR iris hardware unavailable on this device — proceed with Manual Guard Verification.'}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setVerificationStage('idle');
+                        setCurrentResult(null);
+                        resetCapturedFace();
+                      }}
+                      className="py-3 rounded-full bg-[#FFB547] text-black font-extrabold text-xs flex items-center justify-center gap-1 cursor-pointer"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      <span>{lang === 'en' ? 'Retry Scan' : 'पुनः प्रयास'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleConfirmDecision('DENY_ENTRY')}
+                      className="py-3 rounded-full bg-[#C93338]/20 border border-[#C93338]/40 text-[#C93338] font-bold text-xs cursor-pointer"
+                    >
+                      <span>{lang === 'en' ? 'Escalate / Deny' : 'अस्वीकृत'}</span>
+                    </button>
+                  </div>
                 </div>
               )}
 

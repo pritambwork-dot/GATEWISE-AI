@@ -3,8 +3,10 @@ import { createClient, SupabaseClient } from "npm:@supabase/supabase-js@2";
 import {
   corsHeaders,
   cosineSimilarity,
+  encryptBiometricTemplate,
   jsonResponse,
   matchFaceGallery,
+  matchIrisGallery,
   normalizeCaptureMethod,
   normalizeCategory,
   normalizeDirectPolicy,
@@ -1284,6 +1286,116 @@ Deno.serve(async (req: Request) => {
       return jsonResponse({ ...person, active_biometrics_count: count ?? 0 });
     }
 
+    // IRIS ENROLLMENT (Hardware-Gated NIR + Consent)
+    const irisEnrollMatch = path.match(/^\/persons\/([^/]+)\/iris$/);
+    if (irisEnrollMatch && req.method === "POST") {
+      if (!isAdmin) return jsonResponse({ error: "Forbidden: Admin privileges required for iris enrollment" }, 403);
+      const targetId = decodeURIComponent(irisEnrollMatch[1]);
+      const isUuid = /^[0-9a-f-]{36}$/i.test(targetId);
+      const { data: person } = await supabase
+        .from("persons")
+        .select("*")
+        .eq(isUuid ? "id" : "person_code", targetId)
+        .maybeSingle();
+      if (!person) return jsonResponse({ error: "Person not found" }, 404);
+
+      const body = await req.json().catch(() => ({}));
+      const templateHex = String(body.template_bits_hex || "").trim().toLowerCase();
+      const nirHardwareId = String(body.nir_hardware_id || "").trim();
+      const eyeSide = String(body.eye_side || "BOTH").toUpperCase();
+      const consentGranted = body.consent_granted === true;
+      const quality01 = normalizeQuality01(body.quality_score ?? 0.85);
+
+      if (!consentGranted) {
+        return jsonResponse({ error: "Explicit biometric consent is required before enrolling iris data." }, 400);
+      }
+      if (!nirHardwareId || nirHardwareId === "NONE") {
+        return jsonResponse({ error: "Compatible NIR iris hardware ID is required." }, 400);
+      }
+      if (templateHex.length !== 512 || !/^[0-9a-f]+$/.test(templateHex)) {
+        return jsonResponse({ error: "Invalid 2048-bit iris template." }, 422);
+      }
+
+      const encrypted = await encryptBiometricTemplate(templateHex, TOKEN_SECRET);
+      const templateHash = await sha256Hex(templateHex);
+
+      if (body.replace_existing) {
+        await supabase.from("iris_biometrics").update({ is_active: false }).eq("person_id", person.id);
+      }
+
+      await supabase.from("biometric_consents").insert({
+        person_id: person.id,
+        modality: "IRIS",
+        consent_granted: true,
+        consent_text: String(body.consent_text || "Institutional NIR iris biometric enrollment consent granted."),
+        collected_by_id: actor.session.employee_id,
+      });
+
+      const { data: irisRow, error: irisErr } = await supabase
+        .from("iris_biometrics")
+        .insert({
+          person_id: person.id,
+          eye_side: eyeSide === "LEFT" || eyeSide === "RIGHT" ? eyeSide : "BOTH",
+          template_encrypted: encrypted,
+          template_hash: templateHash,
+          quality_score: quality01,
+          nir_hardware_id: nirHardwareId,
+          consent_granted: true,
+          consent_timestamp: new Date().toISOString(),
+          is_active: true,
+          enrolled_by_id: actor.session.employee_id,
+        })
+        .select("id, person_id, eye_side, algorithm, quality_score, nir_hardware_id, enrolled_at")
+        .single();
+
+      if (irisErr) return jsonResponse({ error: irisErr.message }, 500);
+
+      await writeAuditLog(
+        supabase,
+        { id: actor.session.employee_id, email: actor.session.email, role: actor.session.role },
+        "IRIS_BIOMETRIC_ENROLLED",
+        "iris_biometrics",
+        person.person_code,
+        { eye_side: eyeSide, nir_hardware_id: nirHardwareId },
+      );
+
+      return jsonResponse({ ok: true, iris: irisRow }, 201);
+    }
+
+    // BIOMETRIC CONSENT REVOCATION & TEMPLATE DELETION
+    const bioDeleteMatch = path.match(/^\/persons\/([^/]+)\/biometrics$/);
+    if (bioDeleteMatch && req.method === "DELETE") {
+      if (!isAdmin) return jsonResponse({ error: "Forbidden: Admin privileges required" }, 403);
+      const targetId = decodeURIComponent(bioDeleteMatch[1]);
+      const isUuid = /^[0-9a-f-]{36}$/i.test(targetId);
+      const { data: person } = await supabase
+        .from("persons")
+        .select("*")
+        .eq(isUuid ? "id" : "person_code", targetId)
+        .maybeSingle();
+      if (!person) return jsonResponse({ error: "Person not found" }, 404);
+
+      const nowIso = new Date().toISOString();
+      await Promise.all([
+        supabase.from("face_biometrics").update({ is_active: false }).eq("person_id", person.id),
+        supabase.from("person_photos").update({ is_active: false, is_primary: false }).eq("person_id", person.id),
+        supabase.from("iris_biometrics").update({ is_active: false, revoked_at: nowIso }).eq("person_id", person.id),
+        supabase.from("biometric_consents").update({ revoked_at: nowIso }).eq("person_id", person.id).is("revoked_at", null),
+        supabase.from("persons").update({ enrollment_status: "PENDING", enrollment_error: "Biometrics deleted by administrator" }).eq("id", person.id),
+      ]);
+
+      await writeAuditLog(
+        supabase,
+        { id: actor.session.employee_id, email: actor.session.email, role: actor.session.role },
+        "BIOMETRICS_DELETED_REVOKED",
+        "persons",
+        person.person_code,
+        { revoked_at: nowIso },
+      );
+
+      return jsonResponse({ ok: true, revoked_at: nowIso });
+    }
+
     // VEHICLES
     if (req.method === "GET" && path === "/vehicles") {
       if (!isAdmin) return jsonResponse({ error: "Forbidden: Admin privileges required" }, 403);
@@ -1397,6 +1509,155 @@ Deno.serve(async (req: Request) => {
       return jsonResponse({ ok: true });
     }
 
+    // IRIS FALLBACK VERIFICATION ENGINE (Hardware-Gated NIR)
+    if (req.method === "POST" && path === "/verifications/iris") {
+      const body = await req.json().catch(() => ({}));
+      const gateId = String(body.gate_id || actor.guardRow?.assigned_gate_code || "G-01");
+      const direction = String(body.direction || "ENTRY").toUpperCase() === "EXIT" ? "EXIT" : "ENTRY";
+      const templateHex = String(body.template_bits_hex || "").trim().toLowerCase();
+      const nirHardwareId = String(body.nir_hardware_id || "").trim();
+
+      if (!nirHardwareId || nirHardwareId === "NONE") {
+        return jsonResponse({ error: "Compatible NIR iris hardware ID is required for iris verification." }, 400);
+      }
+
+      const verificationCode = `VER-IRIS-${Date.now().toString(36).toUpperCase()}-${Math.floor(100 + Math.random() * 900)}`;
+
+      const { data: sessionRow, error: sessErr } = await supabase
+        .from("verification_sessions")
+        .insert({
+          verification_code: verificationCode,
+          guard_id: actor.session.employee_id,
+          guard_name: actor.session.full_name,
+          gate_id: gateId,
+          direction,
+          status: "STARTED",
+        })
+        .select()
+        .single();
+
+      if (sessErr || !sessionRow) {
+        return jsonResponse({ error: sessErr?.message || "Failed starting iris verification session" }, 500);
+      }
+
+      const { data: irisRows, error: irisLoadErr } = await supabase
+        .from("iris_biometrics")
+        .select("id, person_id, eye_side, template_encrypted, is_active, consent_granted, persons(*)")
+        .eq("is_active", true)
+        .eq("consent_granted", true);
+
+      if (irisLoadErr) {
+        return jsonResponse({ error: "Failed querying iris biometric gallery", error_code: "DATABASE_LOOKUP_FAILED" }, 500);
+      }
+
+      const matchRes = await matchIrisGallery(templateHex, (irisRows ?? []) as any[], TOKEN_SECRET);
+      const matchedPerson = matchRes.status !== "NOT_MATCHED" ? matchRes.matchedPerson : null;
+
+      let finalStatus = "NOT_VERIFIED";
+      let accessDecision = "MANUAL_REVIEW_REQUIRED";
+      let failureReason: string | null = matchRes.reason;
+      let errorCode: string | null = null;
+      let personPhotoUrl: string | null = null;
+      let personVehicles: Record<string, unknown>[] = [];
+      let personPerm: Record<string, unknown> | null = null;
+
+      if (matchedPerson) {
+        const pid = String(matchedPerson.id);
+        const [pvRes, permRes, phRes] = await Promise.all([
+          supabase.from("person_vehicle_mapping").select("is_primary, vehicles(*)").eq("person_id", pid),
+          supabase.from("access_permissions").select("*").eq("person_id", pid).maybeSingle(),
+          supabase.from("person_photos").select("storage_path").eq("person_id", pid).eq("is_active", true).order("is_primary", { ascending: false }).limit(1),
+        ]);
+        personVehicles = (pvRes.data ?? []).map((m) => m.vehicles as Record<string, unknown>).filter(Boolean);
+        personPerm = permRes.data ?? null;
+        if (phRes.data?.[0]?.storage_path) {
+          personPhotoUrl = await getSignedUrl(supabase, String(phRes.data[0].storage_path));
+        }
+
+        const accStatus = String(matchedPerson.access_status || "AUTHORIZED");
+        if (accStatus === "SUSPENDED" || accStatus === "DENIED") {
+          finalStatus = "ACCESS_DENIED";
+          accessDecision = "DENIED";
+          failureReason = `Access ${accStatus} by Administrator`;
+        } else if (matchRes.status === "LOW_CONFIDENCE") {
+          finalStatus = "MANUAL_REVIEW_REQUIRED";
+          accessDecision = "MANUAL_REVIEW_REQUIRED";
+          errorCode = matchRes.margin !== null && matchRes.margin < 0.04 ? "AMBIGUOUS_IDENTITY" : "LOW_MATCH_CONFIDENCE";
+        } else {
+          finalStatus = "VERIFIED";
+          accessDecision = "GRANTED";
+          failureReason = null;
+        }
+      } else {
+        errorCode = "LOW_MATCH_CONFIDENCE";
+      }
+
+      const payloadJson = {
+        verification_code: verificationCode,
+        status: finalStatus,
+        access_decision: accessDecision,
+        modality_used: "IRIS",
+        error_code: errorCode,
+        face_status: matchRes.status,
+        face_confidence: matchRes.confidencePct,
+        iris_hamming_distance: matchRes.euclideanDistance,
+        nir_hardware_id: nirHardwareId,
+        failure_reason: failureReason,
+        gate_id: gateId,
+        direction,
+        person: matchedPerson
+          ? {
+              id: matchedPerson.id,
+              person_code: matchedPerson.person_code,
+              full_name: matchedPerson.full_name,
+              category: matchedPerson.category,
+              department: matchedPerson.department,
+              photo_url: personPhotoUrl,
+              registered_vehicles: personVehicles,
+              permitted_gates: personPerm?.permitted_gates || [],
+              access_status: matchedPerson.access_status,
+              registration_status: matchedPerson.registration_status,
+              creation_source: matchedPerson.creation_source,
+            }
+          : null,
+      };
+
+      const { data: resultRow } = await supabase
+        .from("verification_results")
+        .insert({
+          session_id: sessionRow.id,
+          verification_code: verificationCode,
+          status: finalStatus,
+          modality_used: "IRIS",
+          error_code: errorCode,
+          person_id: matchedPerson ? String(matchedPerson.id) : null,
+          person_code: matchedPerson ? String(matchedPerson.person_code) : null,
+          person_name: matchedPerson ? String(matchedPerson.full_name) : null,
+          face_status: matchRes.status,
+          face_confidence: matchRes.confidencePct,
+          access_decision: accessDecision,
+          gate_id: gateId,
+          guard_id: actor.session.employee_id,
+          guard_name: actor.session.full_name,
+          failure_reason: failureReason,
+          payload_json: payloadJson,
+        })
+        .select()
+        .single();
+
+      await supabase.from("verification_sessions").update({ status: "COMPLETED" }).eq("id", sessionRow.id);
+      await writeAuditLog(
+        supabase,
+        { id: actor.session.employee_id, email: actor.session.email, role: actor.session.role },
+        `IRIS_VERIFICATION_${finalStatus}`,
+        "verification_results",
+        verificationCode,
+        { gate_id: gateId, person_code: matchedPerson?.person_code || null, nir_hardware_id: nirHardwareId, error_code: errorCode },
+      );
+
+      return jsonResponse({ ...payloadJson, id: resultRow?.id, created_at: resultRow?.created_at });
+    }
+
     // SERVER-SIDE VERIFICATION ENGINE
     if (req.method === "POST" && (path === "/verifications" || path === "/verification/verify")) {
       const body = await req.json().catch(() => ({}));
@@ -1457,15 +1718,23 @@ Deno.serve(async (req: Request) => {
       let matchMargin: number | null = null;
       let matchDistance: number | null = null;
       let matchReason: string | null = null;
+      let faceErrorCode: string | null = null;
       const livenessVerified = body.liveness_verified !== false;
 
       if (faceEmbeddingInput) {
         const embCheck = validateEmbedding(faceEmbeddingInput);
         if (embCheck.ok && embCheck.vector) {
-          const { data: biometrics } = await supabase
+          const { data: biometrics, error: bioLoadErr } = await supabase
             .from("face_biometrics")
             .select("id, person_id, photo_id, embedding_json, quality_score, is_active, persons(*)")
             .eq("is_active", true);
+
+          if (bioLoadErr) {
+            return jsonResponse(
+              { error: "Database lookup failed during biometric gallery query.", error_code: "DATABASE_LOOKUP_FAILED" },
+              500,
+            );
+          }
 
           const matchRes = matchFaceGallery(embCheck.vector, (biometrics ?? []) as any[]);
           faceConfidence = matchRes.confidencePct;
@@ -1479,12 +1748,18 @@ Deno.serve(async (req: Request) => {
           } else if (matchRes.status === "LOW_CONFIDENCE" && matchRes.matchedPerson) {
             matchedPerson = matchRes.matchedPerson;
             faceStatus = "LOW_CONFIDENCE";
+            faceErrorCode =
+              matchRes.margin !== null && matchRes.margin < 0.015
+                ? "AMBIGUOUS_IDENTITY"
+                : "LOW_MATCH_CONFIDENCE";
           } else {
             matchedPerson = null;
             faceStatus = "NOT_MATCHED";
+            faceErrorCode = "LOW_MATCH_CONFIDENCE";
           }
         } else {
           faceStatus = "INVALID_BIOMETRIC";
+          faceErrorCode = "MODEL_INFERENCE_FAILED";
           matchReason = embCheck.error || "Invalid facial biometric descriptor.";
         }
       }
@@ -1589,6 +1864,7 @@ Deno.serve(async (req: Request) => {
         } else if (!livenessVerified) {
           finalStatus = "MANUAL_REVIEW_REQUIRED";
           accessDecision = "MANUAL_REVIEW_REQUIRED";
+          faceErrorCode = "LIVENESS_CHECK_FAILED";
           failureReason = "Liveness/anti-spoofing check failed or inconclusive — manual guard verification required.";
           suggestedAction = "MANUAL_GUARD_VERIFICATION";
         } else if (matchedPerson && faceStatus === "LOW_CONFIDENCE") {
@@ -1647,10 +1923,17 @@ Deno.serve(async (req: Request) => {
         }
       }
 
+      const irisFallbackRecommended =
+        Boolean(faceEmbeddingInput) &&
+        (faceStatus === "LOW_CONFIDENCE" || faceStatus === "NOT_MATCHED" || !livenessVerified);
+
       const payloadJson = {
         verification_code: verificationCode,
         status: finalStatus,
         access_decision: accessDecision,
+        modality_used: faceEmbeddingInput ? "FACE" : "VEHICLE",
+        error_code: faceErrorCode,
+        iris_fallback_recommended: irisFallbackRecommended,
         face_status: faceStatus,
         face_confidence: faceConfidence,
         face_match_margin: matchMargin,
@@ -1701,6 +1984,8 @@ Deno.serve(async (req: Request) => {
           session_id: sessionRow.id,
           verification_code: verificationCode,
           status: finalStatus,
+          modality_used: faceEmbeddingInput ? "FACE" : "VEHICLE",
+          error_code: faceErrorCode,
           person_id: evaluatedPerson ? String(evaluatedPerson.id) : null,
           person_code: evaluatedPerson ? String(evaluatedPerson.person_code) : null,
           person_name: evaluatedPerson ? String(evaluatedPerson.full_name) : null,

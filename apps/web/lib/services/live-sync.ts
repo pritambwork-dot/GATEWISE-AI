@@ -1173,23 +1173,34 @@ class LiveSyncService {
 
     await this.refreshGuardState();
 
+    const confirmedIdentity =
+      status === 'VERIFIED' ||
+      status === 'PARTIALLY_VERIFIED' ||
+      status === 'ACCESS_DENIED' ||
+      status === 'ACCESS_EXPIRED' ||
+      res.face_status === 'MATCHED';
+
     return {
       verification_code: res.verification_code,
       case_outcome: caseOutcome,
       status_title: statusTitle,
-      person: res.person
-        ? {
-            id: res.person.person_code || res.person.id,
-            name: res.person.full_name,
-            category: res.person.category || 'Visitor',
-            department: res.person.department || '',
-            photo_url: res.person.photo_url || '',
-            face_matched: res.face_status === 'MATCHED',
-            confidence_score: Number(res.face_confidence ?? 0),
-            creation_source: res.person.creation_source,
-            access_status: mapDbAccessToUiStatus(res.person.access_status, res.person.registration_status),
-          }
-        : undefined,
+      modality_used: res.modality_used || 'FACE',
+      error_code: res.error_code || undefined,
+      iris_fallback_recommended: Boolean(res.iris_fallback_recommended),
+      person:
+        confirmedIdentity && res.person
+          ? {
+              id: res.person.person_code || res.person.id,
+              name: res.person.full_name,
+              category: res.person.category || 'Visitor',
+              department: res.person.department || '',
+              photo_url: res.person.photo_url || '',
+              face_matched: res.face_status === 'MATCHED',
+              confidence_score: Number(res.face_confidence ?? 0),
+              creation_source: res.person.creation_source,
+              access_status: mapDbAccessToUiStatus(res.person.access_status, res.person.registration_status),
+            }
+          : undefined,
       vehicle: res.vehicle
         ? {
             license_plate: res.vehicle.license_plate,
@@ -1203,6 +1214,109 @@ class LiveSyncService {
       timestamp: res.created_at || new Date().toISOString(),
       failure_reason: res.failure_reason || undefined,
     };
+  }
+
+  public async verifyIrisFallback(params: {
+    template_bits_hex: string;
+    nir_hardware_id: string;
+    gate_id?: string;
+    direction?: 'ENTRY' | 'EXIT';
+  }): Promise<VerificationResult> {
+    const res = await this.apiFetch<any>(
+      '/verifications/iris',
+      {
+        method: 'POST',
+        body: JSON.stringify({
+          template_bits_hex: params.template_bits_hex,
+          nir_hardware_id: params.nir_hardware_id,
+          gate_id: params.gate_id || 'G-01',
+          direction: params.direction || 'ENTRY',
+        }),
+      },
+      'GUARD',
+    );
+
+    const status = String(res.status || 'NOT_VERIFIED');
+    let caseOutcome: VerificationResult['case_outcome'] = 'CASE_3_NOT_VERIFIED';
+    let statusTitle: VerificationResult['status_title'] = 'NOT VERIFIED';
+    let accessDecision: VerificationResult['access_decision'] = 'MANUAL_REVIEW_REQUIRED';
+
+    if (status === 'VERIFIED') {
+      caseOutcome = 'CASE_1_VERIFIED';
+      statusTitle = 'VERIFIED';
+      accessDecision = 'AUTHORIZED';
+    } else if (status === 'ACCESS_DENIED') {
+      caseOutcome = 'ACCESS_DENIED';
+      statusTitle = 'ACCESS DENIED';
+      accessDecision = 'ACCESS_DENIED';
+    } else if (status === 'MANUAL_REVIEW_REQUIRED') {
+      caseOutcome = 'MANUAL_REVIEW_REQUIRED';
+      statusTitle = 'MANUAL REVIEW REQUIRED';
+      accessDecision = 'MANUAL_REVIEW_REQUIRED';
+    }
+
+    await this.refreshGuardState();
+
+    const confirmedIdentity = status === 'VERIFIED' || status === 'ACCESS_DENIED';
+    return {
+      verification_code: res.verification_code,
+      case_outcome: caseOutcome,
+      status_title: statusTitle,
+      modality_used: 'IRIS',
+      error_code: res.error_code || undefined,
+      iris_hamming_distance: res.iris_hamming_distance,
+      person:
+        confirmedIdentity && res.person
+          ? {
+              id: res.person.person_code || res.person.id,
+              name: res.person.full_name,
+              category: res.person.category || 'Visitor',
+              department: res.person.department || '',
+              photo_url: res.person.photo_url || '',
+              face_matched: status === 'VERIFIED',
+              confidence_score: Number(res.face_confidence ?? 0),
+              creation_source: res.person.creation_source,
+              access_status: mapDbAccessToUiStatus(res.person.access_status, res.person.registration_status),
+            }
+          : undefined,
+      access_decision: accessDecision,
+      timestamp: res.created_at || new Date().toISOString(),
+      failure_reason: res.failure_reason || undefined,
+    };
+  }
+
+  public async enrollPersonIris(params: {
+    personId: string;
+    templateBitsHex: string;
+    nirHardwareId: string;
+    eyeSide?: 'LEFT' | 'RIGHT' | 'BOTH';
+    qualityScore?: number;
+    consentGranted: boolean;
+  }): Promise<{ ok: boolean; error?: string }> {
+    return this.apiFetch<any>(
+      `/persons/${encodeURIComponent(params.personId)}/iris`,
+      {
+        method: 'POST',
+        body: JSON.stringify({
+          template_bits_hex: params.templateBitsHex,
+          nir_hardware_id: params.nirHardwareId,
+          eye_side: params.eyeSide || 'BOTH',
+          quality_score: params.qualityScore ?? 0.85,
+          consent_granted: params.consentGranted,
+        }),
+      },
+      'ADMIN',
+    );
+  }
+
+  public async revokePersonBiometrics(personId: string): Promise<{ ok: boolean }> {
+    const res = await this.apiFetch<{ ok: boolean }>(
+      `/persons/${encodeURIComponent(personId)}/biometrics`,
+      { method: 'DELETE' },
+      'ADMIN',
+    );
+    await this.refreshAdminState();
+    return res;
   }
 
   public async recordGateEvent(payload: {
