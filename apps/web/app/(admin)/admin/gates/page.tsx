@@ -448,12 +448,14 @@ export default function GatesPage() {
         </div>
 
         {/* Right Panel: Selected Verification Detail Card */}
-        <div className="lg:col-span-7 bg-gradient-to-br from-[#2F5BFF] via-[#2454E0] to-[#10266B] rounded-[22px] p-6 sm:p-8 text-white flex flex-col justify-between min-h-[380px] shadow-[0_18px_40px_rgba(47,91,255,0.32)]">
+        <div className="lg:col-span-7 bg-[#0A0E1A] rounded-[22px] p-6 sm:p-8 text-white flex flex-col justify-between min-h-[380px] border border-white/[0.06] shadow-[0_18px_40px_rgba(10,14,26,0.4)]">
           <AnimatePresence mode="wait">
             {selectedEvent ? (() => {
               const selectedPerson = findPerson(selectedEvent);
               const selectedPhotoUrl =
-                selectedPerson?.photo_url || selectedPerson?.photos?.[0]?.url;
+                selectedPerson?.photo_url ||
+                selectedPerson?.photos?.find((ph) => ph.is_primary)?.url ||
+                selectedPerson?.photos?.[0]?.url;
 
               return (
               <motion.div
@@ -464,59 +466,74 @@ export default function GatesPage() {
                 transition={{ duration: 0.18 }}
                 className="flex flex-col justify-between h-full gap-5"
               >
-                {/* Top Identity Header with Person Photo */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div className="flex items-center gap-4">
+                {/* Top — Person Photo + Identity Header */}
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                  <div className="flex items-start gap-4">
+                    {/* Person Photo — large, prominent */}
                     {selectedPhotoUrl ? (
                       <img
                         src={selectedPhotoUrl}
                         alt={selectedEvent.person_name || 'Verified Person'}
-                        className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover shrink-0 ring-2 ring-white/40 shadow-lg bg-[#0A0E1A]"
+                        className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl object-cover shrink-0 ring-2 ring-[#2F5BFF]/60 shadow-[0_8px_24px_rgba(0,0,0,0.5)] bg-[#22243D]"
+                        onError={(e) => {
+                          (e.target as HTMLImageElement).style.display = 'none';
+                          (e.target as HTMLImageElement).nextElementSibling?.removeAttribute('style');
+                        }}
                       />
-                    ) : (
-                      <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center text-2xl font-extrabold text-white shrink-0 ring-2 ring-white/25">
-                        {(selectedEvent.person_name || 'V').charAt(0).toUpperCase()}
-                      </div>
-                    )}
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-[11px] uppercase tracking-wider text-white/75 font-semibold">
+                    ) : null}
+                    {/* Fallback initials avatar — hidden if photo loads */}
+                    <div
+                      className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-gradient-to-br from-[#2F5BFF]/30 to-[#12B5A6]/20 flex items-center justify-center text-3xl font-extrabold text-white shrink-0 ring-2 ring-[#2F5BFF]/30"
+                      style={{ display: selectedPhotoUrl ? 'none' : undefined }}
+                    >
+                      {(selectedEvent.person_name || 'V').charAt(0).toUpperCase()}
+                    </div>
+
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2 mb-1">
+                        <span className="text-[10px] uppercase tracking-widest text-[#64748B] font-bold">
                           {isHi ? 'फेस सत्यापन विवरण' : 'Face Verification Details'}
                         </span>
                         {selectedPerson?.category && (
-                          <span className="px-2 py-0.5 rounded-full bg-white/20 text-[10px] font-bold uppercase tracking-wide">
+                          <span className="px-2 py-0.5 rounded-full bg-[#2F5BFF]/20 text-[#93B4FF] text-[10px] font-bold uppercase tracking-wide border border-[#2F5BFF]/20">
                             {selectedPerson.category}
                           </span>
                         )}
                       </div>
-                      <h3 className="text-xl sm:text-2xl font-extrabold tracking-tight mt-0.5">
+                      <h3 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white leading-tight">
                         {selectedEvent.person_name || selectedPerson?.full_name || 'Verified Subject'}
                       </h3>
-                      <div className="text-xs font-mono text-white/85 mt-0.5">
+                      <div className="text-xs font-mono text-[#64748B] mt-1">
                         ID: {selectedPerson?.person_code || selectedEvent.person_id || '—'}
                       </div>
+                      {selectedPerson?.designation && (
+                        <div className="text-xs text-[#94A3B8] mt-0.5 truncate">
+                          {selectedPerson.designation}
+                          {selectedPerson?.department ? ` · ${selectedPerson.department}` : ''}
+                        </div>
+                      )}
                     </div>
                   </div>
 
-                  <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white text-[#2F5BFF] text-xs font-extrabold self-start sm:self-center shadow-sm shrink-0">
-                    <CheckCircle2 className="w-4 h-4" />
-                    {isHi ? 'सत्यापित प्रवेश' : 'Verified'}
+                  <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 text-xs font-extrabold self-start shrink-0">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    {isHi ? 'सत्यापित' : 'Verified'}
                   </span>
                 </div>
 
-                {/* Person Information Strip */}
-                <div className="bg-white/12 backdrop-blur-md rounded-2xl p-4 border border-white/15 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                {/* Person Info Strip */}
+                <div className="bg-white/[0.04] rounded-2xl p-4 border border-white/[0.07] grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                   <div className="flex items-start gap-2.5 min-w-0">
-                    <Building2 className="w-4 h-4 text-white/75 shrink-0 mt-0.5" />
+                    <Building2 className="w-4 h-4 text-[#64748B] shrink-0 mt-0.5" />
                     <div className="min-w-0">
-                      <div className="text-[10px] uppercase tracking-wider text-white/70 font-semibold">
+                      <div className="text-[10px] uppercase tracking-wider text-[#475569] font-semibold mb-0.5">
                         {isHi ? 'विभाग / पद' : 'Department & Role'}
                       </div>
-                      <div className="font-bold truncate mt-0.5">
+                      <div className="font-bold text-white truncate">
                         {selectedPerson?.department || selectedPerson?.category || 'IIM Sambalpur'}
                       </div>
                       {selectedPerson?.designation && (
-                        <div className="text-[11px] text-white/75 truncate">
+                        <div className="text-[11px] text-[#94A3B8] truncate mt-0.5">
                           {selectedPerson.designation}
                         </div>
                       )}
@@ -525,19 +542,19 @@ export default function GatesPage() {
 
                   <div className="flex items-start gap-2.5 min-w-0">
                     {selectedPerson?.phone ? (
-                      <Phone className="w-4 h-4 text-white/75 shrink-0 mt-0.5" />
+                      <Phone className="w-4 h-4 text-[#64748B] shrink-0 mt-0.5" />
                     ) : (
-                      <Mail className="w-4 h-4 text-white/75 shrink-0 mt-0.5" />
+                      <Mail className="w-4 h-4 text-[#64748B] shrink-0 mt-0.5" />
                     )}
                     <div className="min-w-0">
-                      <div className="text-[10px] uppercase tracking-wider text-white/70 font-semibold">
+                      <div className="text-[10px] uppercase tracking-wider text-[#475569] font-semibold mb-0.5">
                         {isHi ? 'संपर्क' : 'Contact'}
                       </div>
-                      <div className="font-bold truncate mt-0.5">
+                      <div className="font-bold text-white truncate">
                         {selectedPerson?.phone || selectedPerson?.email || '—'}
                       </div>
                       {selectedPerson?.phone && selectedPerson?.email && (
-                        <div className="text-[11px] text-white/75 truncate">
+                        <div className="text-[11px] text-[#94A3B8] truncate mt-0.5">
                           {selectedPerson.email}
                         </div>
                       )}
@@ -545,12 +562,12 @@ export default function GatesPage() {
                   </div>
 
                   <div className="flex items-start gap-2.5 min-w-0">
-                    <BadgeCheck className="w-4 h-4 text-white/75 shrink-0 mt-0.5" />
+                    <BadgeCheck className="w-4 h-4 text-[#64748B] shrink-0 mt-0.5" />
                     <div className="min-w-0">
-                      <div className="text-[10px] uppercase tracking-wider text-white/70 font-semibold">
+                      <div className="text-[10px] uppercase tracking-wider text-[#475569] font-semibold mb-0.5">
                         {isHi ? 'प्रवेश स्थिति' : 'Access Status'}
                       </div>
-                      <div className="font-bold truncate mt-0.5">
+                      <div className="font-bold text-emerald-400 truncate">
                         {selectedPerson?.access_status || selectedPerson?.account_status || 'AUTHORIZED'}
                       </div>
                     </div>
@@ -559,38 +576,38 @@ export default function GatesPage() {
 
                 {/* Middle Glass Metric Cards */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                  <div className="bg-white/15 backdrop-blur-md rounded-2xl p-4 border border-white/10">
-                    <div className="flex items-center gap-1.5 text-[11px] text-white/75 font-medium">
-                      <DoorClosed className="w-3.5 h-3.5" />
+                  <div className="bg-white/[0.05] rounded-2xl p-4 border border-white/[0.07]">
+                    <div className="flex items-center gap-1.5 text-[11px] text-[#64748B] font-medium">
+                      <DoorClosed className="w-3.5 h-3.5 text-[#2F5BFF]" />
                       <span>{isHi ? 'गेट स्थान' : 'Gate Location'}</span>
                     </div>
-                    <div className="mt-2 text-base font-extrabold font-mono">
+                    <div className="mt-2 text-base font-extrabold font-mono text-white">
                       {selectedEvent.gate_name || selectedEvent.gate_id || 'GATE-01'}
                     </div>
-                    <div className="text-[11px] text-white/75 font-mono mt-0.5">
+                    <div className="text-[11px] text-[#475569] font-mono mt-0.5">
                       {selectedEvent.gate_id || 'GATE-01'}
                     </div>
                   </div>
 
-                  <div className="bg-white/15 backdrop-blur-md rounded-2xl p-4 border border-white/10">
-                    <div className="flex items-center gap-1.5 text-[11px] text-white/75 font-medium">
-                      <Calendar className="w-3.5 h-3.5" />
+                  <div className="bg-white/[0.05] rounded-2xl p-4 border border-white/[0.07]">
+                    <div className="flex items-center gap-1.5 text-[11px] text-[#64748B] font-medium">
+                      <Calendar className="w-3.5 h-3.5 text-[#12B5A6]" />
                       <span>{isHi ? 'सत्यापन समय' : 'Verification Time'}</span>
                     </div>
-                    <div className="mt-2 text-sm font-bold leading-snug">
+                    <div className="mt-2 text-sm font-bold leading-snug text-white">
                       {formatTime(selectedEvent.timestamp)}
                     </div>
                   </div>
 
-                  <div className="bg-white/15 backdrop-blur-md rounded-2xl p-4 border border-white/10">
-                    <div className="flex items-center gap-1.5 text-[11px] text-white/75 font-medium">
-                      <ShieldCheck className="w-3.5 h-3.5" />
+                  <div className="bg-white/[0.05] rounded-2xl p-4 border border-white/[0.07]">
+                    <div className="flex items-center gap-1.5 text-[11px] text-[#64748B] font-medium">
+                      <ShieldCheck className="w-3.5 h-3.5 text-[#2F5BFF]" />
                       <span>{isHi ? 'गार्ड टर्मिनल' : 'Guard Terminal'}</span>
                     </div>
-                    <div className="mt-2 text-sm font-bold truncate">
+                    <div className="mt-2 text-sm font-bold truncate text-white">
                       {selectedEvent.guard_name || selectedEvent.guard_id || (isHi ? 'गार्ड वेब ऐप' : 'Guard Web App')}
                     </div>
-                    <div className="text-[11px] text-white/75 font-mono mt-0.5">
+                    <div className="text-[11px] text-[#12B5A6] font-mono mt-0.5">
                       {selectedEvent.similarity_score
                         ? `${isHi ? 'मिलान' : 'Match'}: ${Math.round(selectedEvent.similarity_score * 100)}%`
                         : isHi
@@ -601,26 +618,26 @@ export default function GatesPage() {
                 </div>
 
                 {/* Bottom Footer Bar */}
-                <div className="pt-4 border-t border-white/20 flex flex-wrap items-center justify-between gap-3 text-xs text-white/85">
+                <div className="pt-4 border-t border-white/[0.07] flex flex-wrap items-center justify-between gap-3 text-xs text-[#64748B]">
                   <div className="flex items-center gap-2 font-mono">
                     <Clock className="w-3.5 h-3.5" />
                     <span>
                       {isHi ? 'रिकॉर्ड आईडी' : 'Event Ref'}: {selectedEvent.id.slice(0, 12)}
                     </span>
                   </div>
-                  <span className="px-3 py-1 rounded-full bg-white/15 text-[11px] font-semibold">
+                  <span className="px-3 py-1 rounded-full bg-[#2F5BFF]/10 text-[#93B4FF] border border-[#2F5BFF]/15 text-[11px] font-semibold">
                     {isHi ? 'रियल-टाइम गेट सिंक सक्रिय' : 'Real-Time Gate Sync Active'}
                   </span>
                 </div>
               </motion.div>
               );
             })() : (
-              <div className="flex-1 flex flex-col items-center justify-center text-center py-12 text-white/80">
-                <DoorClosed className="w-10 h-10 mb-3 opacity-70" />
-                <div className="text-sm font-bold">
+              <div className="flex-1 flex flex-col items-center justify-center text-center py-12 text-[#475569]">
+                <DoorClosed className="w-10 h-10 mb-3 opacity-50" />
+                <div className="text-sm font-bold text-white/60">
                   {isHi ? 'कोई सत्यापन चयनित नहीं' : 'No Verification Selected'}
                 </div>
-                <p className="text-xs text-white/70 mt-1 max-w-xs">
+                <p className="text-xs text-[#475569] mt-1 max-w-xs">
                   {isHi
                     ? 'विवरण देखने के लिए बाईं सूची से किसी भी फेस सत्यापन रिकॉर्ड को चुनें।'
                     : 'Select a face verification record from the left activity list to inspect gate details.'}
