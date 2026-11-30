@@ -57,11 +57,12 @@ export default function PhotographLibraryPage() {
     if (!file) return;
     setQualityMsg('Running SSD MobileNetV1 + ResNet-34 128-D extraction...');
     const ext = await extractFaceDescriptorFromFile(file);
-    if (ext.dataUrl) setPhotoPreview(ext.dataUrl);
-    if (ext.ok) {
+    if (ext.ok && ext.dataUrl) {
+      setPhotoPreview(ext.dataUrl);
       setQualityMsg(`Face verified (${ext.width}x${ext.height}px, Quality ${ext.qualityScore}/100) — ready to upload.`);
     } else {
-      setQualityMsg(ext.error || 'Could not detect a clear face in this photograph.');
+      setPhotoPreview(null);
+      setQualityMsg(ext.error || 'Rejected: Could not detect a clear single face in this photograph.');
     }
   };
 

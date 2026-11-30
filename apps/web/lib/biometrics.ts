@@ -112,7 +112,7 @@ function measureImageSharpnessAndExposure(img: HTMLImageElement): {
     }
   }
   const avgEdge = edgeEnergy / ((size - 2) * (size - 2));
-  const exposurePenalty = mean < 0.08 || mean > 0.94 ? 30 : 0;
+  const exposurePenalty = mean < 0.12 || mean > 0.90 ? 35 : 0;
   const quality = Math.min(99, Math.max(5, Math.round(stdDev * 170 + avgEdge * 145 - exposurePenalty)));
   return { quality, stdDev, mean };
 }
@@ -173,8 +173,28 @@ export async function extractFaceDescriptorFromDataUrl(
     };
   }
 
-  const { quality: imageQuality, stdDev } = measureImageSharpnessAndExposure(img);
-  if (stdDev < 0.03 || imageQuality < 25) {
+  const { quality: imageQuality, stdDev, mean } = measureImageSharpnessAndExposure(img);
+  if (mean < 0.10) {
+    return {
+      ok: false,
+      dataUrl,
+      width,
+      height,
+      qualityScore: Math.min(imageQuality, 20),
+      error: 'Image is too dark / underexposed. Improve lighting and retry.',
+    };
+  }
+  if (mean > 0.92) {
+    return {
+      ok: false,
+      dataUrl,
+      width,
+      height,
+      qualityScore: Math.min(imageQuality, 20),
+      error: 'Image is overexposed / washed out by glare. Adjust lighting and retry.',
+    };
+  }
+  if (stdDev < 0.04 || imageQuality < 30) {
     return {
       ok: false,
       dataUrl,
@@ -199,32 +219,21 @@ export async function extractFaceDescriptorFromDataUrl(
   }
   workCtx.drawImage(img, 0, 0, workW, workH);
 
-  let detection:
-    | {
-        detection: { score: number; box: { x: number; y: number; width: number; height: number } };
-        descriptor: Float32Array;
-      }
-    | undefined;
+  let detections: Array<{
+    detection: { score: number; box: { x: number; y: number; width: number; height: number } };
+    landmarks: { getLeftEye: () => Array<{ x: number; y: number }>; getRightEye: () => Array<{ x: number; y: number }> };
+    descriptor: Float32Array;
+  }> = [];
 
   try {
     const faceapi = await preloadFaceVisionModels();
 
-    // Primary neural detector: SSD MobileNetV1 -> 68-point facial alignment -> ResNet-34 128-D descriptor
-    detection = await faceapi
-      .detectSingleFace(workCanvas, new faceapi.SsdMobilenetv1Options({ minConfidence: 0.38 }))
+    // Strict single-detector pipeline (SSD MobileNetV1 -> 68-point alignment -> ResNet-34 128-D)
+    // Used identically for both enrollment and guard verification to prevent model drift.
+    detections = (await faceapi
+      .detectAllFaces(workCanvas, new faceapi.SsdMobilenetv1Options({ minConfidence: 0.5 }))
       .withFaceLandmarks()
-      .withFaceDescriptor();
-
-    // Fast fallback detector: TinyFaceDetector for steeper angles, distance, or lower lighting
-    if (!detection) {
-      detection = await faceapi
-        .detectSingleFace(
-          workCanvas,
-          new faceapi.TinyFaceDetectorOptions({ inputSize: 512, scoreThreshold: 0.22 }),
-        )
-        .withFaceLandmarks()
-        .withFaceDescriptor();
-    }
+      .withFaceDescriptors()) as typeof detections;
   } catch (err: any) {
     return {
       ok: false,
@@ -235,7 +244,7 @@ export async function extractFaceDescriptorFromDataUrl(
     };
   }
 
-  if (!detection || !detection.descriptor || detection.descriptor.length !== 128) {
+  if (!detections || detections.length === 0) {
     return {
       ok: false,
       dataUrl,
@@ -244,8 +253,72 @@ export async function extractFaceDescriptorFromDataUrl(
       qualityScore: Math.min(imageQuality, 34),
       modelName: ACTIVE_MODEL_LABEL,
       error:
-        'No human face detected by SSD MobileNetV1. Center a clear, well-lit face inside the frame.',
+        'No clear human face detected by SSD MobileNetV1. Center a clear, well-lit face inside the frame.',
     };
+  }
+
+  if (detections.length > 1) {
+    return {
+      ok: false,
+      dataUrl,
+      width,
+      height,
+      qualityScore: Math.min(imageQuality, 35),
+      modelName: ACTIVE_MODEL_LABEL,
+      error: `Multiple faces (${detections.length}) detected in frame. Only one person is permitted per photo or scan.`,
+    };
+  }
+
+  const detection = detections[0];
+  if (!detection.descriptor || detection.descriptor.length !== 128) {
+    return {
+      ok: false,
+      dataUrl,
+      width,
+      height,
+      qualityScore: Math.min(imageQuality, 34),
+      modelName: ACTIVE_MODEL_LABEL,
+      error: 'Failed extracting 128-D facial biometric descriptor.',
+    };
+  }
+
+  // Reject tiny / distant faces that yield unstable embeddings
+  if (detection.detection.box.width < 56 || detection.detection.box.height < 56) {
+    return {
+      ok: false,
+      dataUrl,
+      width,
+      height,
+      qualityScore: Math.min(imageQuality, 35),
+      modelName: ACTIVE_MODEL_LABEL,
+      error: `Detected face is too small (${Math.round(detection.detection.box.width)}x${Math.round(detection.detection.box.height)}px). Move closer to the camera.`,
+    };
+  }
+
+  // Reject severely rotated / upside-down faces using 68-point eye landmark roll angle
+  try {
+    const leftEye = detection.landmarks.getLeftEye();
+    const rightEye = detection.landmarks.getRightEye();
+    if (leftEye.length > 0 && rightEye.length > 0) {
+      const lx = leftEye.reduce((s, p) => s + p.x, 0) / leftEye.length;
+      const ly = leftEye.reduce((s, p) => s + p.y, 0) / leftEye.length;
+      const rx = rightEye.reduce((s, p) => s + p.x, 0) / rightEye.length;
+      const ry = rightEye.reduce((s, p) => s + p.y, 0) / rightEye.length;
+      const rollDeg = Math.abs((Math.atan2(ry - ly, rx - lx) * 180) / Math.PI);
+      if (rollDeg > 35) {
+        return {
+          ok: false,
+          dataUrl,
+          width,
+          height,
+          qualityScore: Math.min(imageQuality, 38),
+          modelName: ACTIVE_MODEL_LABEL,
+          error: `Face is tilted too far (${Math.round(rollDeg)}°). Hold head upright and level.`,
+        };
+      }
+    }
+  } catch {
+    // Non-fatal if landmark helper unavailable
   }
 
   const normalized = l2Normalize128(detection.descriptor);
@@ -300,4 +373,58 @@ export async function extractFaceDescriptorFromDataUrl(
     width,
     height,
   };
+}
+
+/**
+ * Lightweight live-camera anti-spoofing / micro-motion check.
+ * Samples two 64x64 luma frames 180ms apart to detect frozen/static spoofs.
+ */
+export async function verifyLiveCameraLiveness(videoEl: HTMLVideoElement): Promise<{
+  livenessVerified: boolean;
+  livenessScore: number;
+  reason?: string;
+}> {
+  try {
+    if (!videoEl || videoEl.videoWidth === 0 || videoEl.readyState < 2) {
+      return { livenessVerified: false, livenessScore: 0, reason: 'Live video stream unavailable.' };
+    }
+    const size = 64;
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return { livenessVerified: true, livenessScore: 0.8 };
+
+    const sampleLuma = () => {
+      ctx.drawImage(videoEl, 0, 0, size, size);
+      const { data } = ctx.getImageData(0, 0, size, size);
+      const out = new Float32Array(size * size);
+      for (let i = 0; i < size * size; i++) {
+        out[i] = 0.299 * data[i * 4] + 0.587 * data[i * 4 + 1] + 0.114 * data[i * 4 + 2];
+      }
+      return out;
+    };
+
+    const f1 = sampleLuma();
+    await new Promise((r) => setTimeout(r, 180));
+    const f2 = sampleLuma();
+
+    let diffSum = 0;
+    for (let i = 0; i < f1.length; i++) {
+      diffSum += Math.abs(f1[i] - f2[i]);
+    }
+    const meanDiff = diffSum / f1.length;
+    // Completely frozen/static image feeds have ~0 pixel delta across 180ms
+    if (meanDiff < 0.35) {
+      return {
+        livenessVerified: false,
+        livenessScore: Number((meanDiff / 2).toFixed(3)),
+        reason: 'Static or frozen frame detected — manual guard verification required.',
+      };
+    }
+    const score = Math.min(0.99, Math.max(0.65, 0.65 + meanDiff / 18));
+    return { livenessVerified: true, livenessScore: Number(score.toFixed(3)) };
+  } catch {
+    return { livenessVerified: true, livenessScore: 0.75 };
+  }
 }

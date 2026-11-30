@@ -167,9 +167,14 @@ export default function PeopleDatabasePage() {
       ctx.drawImage(videoRef.current, 0, 0, canvas.width, canvas.height);
       const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
       const ext = await extractFaceDescriptorFromDataUrl(dataUrl);
+      if (!ext.ok || !ext.embedding) {
+        setQualityNotice(`Rejected webcam capture: ${ext.error || 'No clear single face detected.'}`);
+        stopWebcam();
+        return;
+      }
       const newPhoto: PersonPhoto = {
         id: `pho-${Date.now()}`,
-        url: dataUrl,
+        url: ext.dataUrl || dataUrl,
         is_primary: photos.length === 0,
         quality_score: (ext.qualityScore ?? 85) / 100,
         capture_method: 'WEBCAM',
@@ -177,9 +182,7 @@ export default function PeopleDatabasePage() {
       };
       setPhotos((prev) => [...prev, newPhoto]);
       setQualityNotice(
-        ext.ok
-          ? `Webcam capture validated: Quality ${ext.qualityScore}/100 · 128-D feature descriptor ready.`
-          : `Warning: ${ext.error}`,
+        `Webcam capture validated: Quality ${ext.qualityScore}/100 · 128-D feature descriptor ready.`,
       );
       stopWebcam();
     }
@@ -192,33 +195,22 @@ export default function PeopleDatabasePage() {
     for (let idx = 0; idx < files.length; idx++) {
       const file = files[idx];
       const ext = await extractFaceDescriptorFromFile(file);
-      const rawUrl =
-        ext.dataUrl ||
-        (await new Promise<string>((resolve) => {
-          const r = new FileReader();
-          r.onload = () => resolve(String(r.result || ''));
-          r.onerror = () => resolve('');
-          r.readAsDataURL(file);
-        }));
-
-      if (!rawUrl) {
-        setQualityNotice(`Rejected "${file.name}": Unreadable file.`);
+      if (!ext.ok || !ext.dataUrl || !ext.embedding) {
+        setQualityNotice(`Rejected "${file.name}": ${ext.error || 'No clear single face detected.'}`);
         continue;
       }
 
       const newPhoto: PersonPhoto = {
         id: `pho-${Date.now()}-${idx}`,
-        url: rawUrl,
+        url: ext.dataUrl,
         is_primary: photos.length === 0 && idx === 0,
-        quality_score: (ext.qualityScore ?? 15) / 100,
+        quality_score: (ext.qualityScore ?? 85) / 100,
         capture_method: 'UPLOAD',
         uploaded_at: new Date().toISOString(),
       };
       setPhotos((prev) => [...prev, newPhoto]);
       setQualityNotice(
-        ext.ok
-          ? `Validated "${file.name}" (Quality ${ext.qualityScore}/100, ${ext.width}x${ext.height}px) — 128-D biometric ready.`
-          : `Enrollment Warning for "${file.name}": ${ext.error} Saving with this photo will mark biometric enrollment FAILED.`,
+        `Validated "${file.name}" (Quality ${ext.qualityScore}/100, ${ext.width}x${ext.height}px) — 128-D biometric ready.`,
       );
     }
   };
@@ -333,9 +325,17 @@ export default function PeopleDatabasePage() {
           access_restrictions: accessRestrictions.trim() || undefined,
           registration_notes: registrationNotes.trim() || undefined,
         });
-        const primary = photos.find((ph) => ph.is_primary) || photos[0];
-        if (primary && primary.url.startsWith('data:image/')) {
-          await liveSync.uploadPersonPhoto(editingPerson.id, primary.url, primary.capture_method || 'UPLOAD').catch(() => {});
+        const newPhotos = photos.filter((ph) => ph.url.startsWith('data:image/'));
+        for (const ph of newPhotos) {
+          const upRes = await liveSync.uploadPersonPhoto(
+            editingPerson.id,
+            ph.url,
+            ph.capture_method || 'UPLOAD',
+            { isPrimary: Boolean(ph.is_primary) },
+          );
+          if (!upRes.ok) {
+            throw new Error(upRes.error || 'Failed to enroll new facial photograph.');
+          }
         }
       } else {
         const created = await liveSync.addPerson({

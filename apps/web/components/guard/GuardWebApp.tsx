@@ -38,6 +38,7 @@ import {
   extractFaceDescriptorFromFile,
   extractFaceDescriptorFromDataUrl,
   preloadFaceVisionModels,
+  verifyLiveCameraLiveness,
 } from '@/lib/biometrics';
 import { captureAndReadPlateFromVideo } from '@/lib/anpr';
 import {
@@ -569,6 +570,8 @@ export const GuardWebApp: React.FC<GuardWebAppProps> = ({ embedded = false, onEv
     ok: boolean;
     dataUrl?: string;
     embedding?: number[];
+    livenessVerified?: boolean;
+    livenessScore?: number;
     error?: string;
   }> => {
     const videoEl = videoRef.current;
@@ -581,6 +584,7 @@ export const GuardWebApp: React.FC<GuardWebAppProps> = ({ embedded = false, onEv
             : 'कैमरा फ्रेम तैयार नहीं है। अनुमति दें या "कैमरा / फोटो" दबाएँ।',
       };
     }
+    const liveness = await verifyLiveCameraLiveness(videoEl);
     const maxDim = 720;
     const vw = videoEl.videoWidth;
     const vh = videoEl.videoHeight;
@@ -604,7 +608,13 @@ export const GuardWebApp: React.FC<GuardWebAppProps> = ({ embedded = false, onEv
     setCapturedFacePreview(ext.dataUrl || dataUrl);
     setCapturedFaceEmbedding(ext.embedding);
     setCapturedFaceQuality(ext.qualityScore ?? 85);
-    return { ok: true, dataUrl: ext.dataUrl || dataUrl, embedding: ext.embedding };
+    return {
+      ok: true,
+      dataUrl: ext.dataUrl || dataUrl,
+      embedding: ext.embedding,
+      livenessVerified: liveness.livenessVerified,
+      livenessScore: liveness.livenessScore,
+    };
   };
 
   const startFaceScan = () => {
@@ -646,9 +656,9 @@ export const GuardWebApp: React.FC<GuardWebAppProps> = ({ embedded = false, onEv
 
   const executePipelineVerification = async (options?: {
     fromViewfinder?: 'face' | 'vehicle';
-    overrideCapture?: { dataUrl?: string; embedding?: number[] };
+    overrideCapture?: { dataUrl?: string; embedding?: number[]; livenessVerified?: boolean; livenessScore?: number };
   }) => {
-    let captured: { dataUrl?: string; embedding?: number[] } = {};
+    let captured: { dataUrl?: string; embedding?: number[]; livenessVerified?: boolean; livenessScore?: number } = {};
 
     if (options?.overrideCapture) {
       captured = options.overrideCapture;
@@ -661,7 +671,12 @@ export const GuardWebApp: React.FC<GuardWebAppProps> = ({ embedded = false, onEv
           setLiveSyncToast(liveCap.error || 'Failed to capture live face frame.');
           return;
         }
-        captured = { dataUrl: liveCap.dataUrl, embedding: liveCap.embedding };
+        captured = {
+          dataUrl: liveCap.dataUrl,
+          embedding: liveCap.embedding,
+          livenessVerified: liveCap.livenessVerified,
+          livenessScore: liveCap.livenessScore,
+        };
       } finally {
         setScanningFace(false);
       }
@@ -691,6 +706,8 @@ export const GuardWebApp: React.FC<GuardWebAppProps> = ({ embedded = false, onEv
       const result = await liveSync.verifyIdentityAndVehicle({
         face_image: captured.dataUrl,
         face_embedding: captured.embedding,
+        liveness_verified: captured.livenessVerified,
+        liveness_score: captured.livenessScore,
         vehicle_plate: plateToVerify,
         guard_id: activeOfficer.id,
         guard_name: activeOfficer.name,

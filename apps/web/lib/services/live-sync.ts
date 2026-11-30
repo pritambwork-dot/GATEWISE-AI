@@ -694,13 +694,13 @@ class LiveSyncService {
 
     if (payload.photo_url && payload.photo_url.startsWith('data:image/') && !embedding) {
       const extracted = await extractFaceDescriptorFromDataUrl(payload.photo_url);
-      if (extracted.ok) {
+      if (extracted.ok && extracted.embedding?.length === 128) {
         embedding = extracted.embedding;
         qualityScore = extracted.qualityScore;
         width = extracted.width;
         height = extracted.height;
       } else {
-        qualityScore = extracted.qualityScore ?? 15;
+        throw new Error(extracted.error || 'Face photo rejected: no clear single face detected.');
       }
     }
 
@@ -762,23 +762,33 @@ class LiveSyncService {
     personId: string,
     imageData: string,
     captureMethod: 'UPLOAD' | 'WEBCAM' | 'MOBILE_GUARD' = 'UPLOAD',
+    options?: { isPrimary?: boolean; replaceExisting?: boolean },
   ): Promise<{ ok: boolean; enrollment_status?: string; error?: string }> {
     const extracted = imageData.startsWith('data:image/')
       ? await extractFaceDescriptorFromDataUrl(imageData)
       : { ok: false, error: 'Unsupported or corrupted image payload', qualityScore: 10 };
+
+    if (!extracted.ok || !extracted.embedding || extracted.embedding.length !== 128) {
+      return {
+        ok: false,
+        enrollment_status: 'FAILED',
+        error: extracted.error || 'Face detection failed. Upload a clear single-face portrait.',
+      };
+    }
 
     const res = await this.apiFetch<any>(
       `/persons/${encodeURIComponent(personId)}/photos`,
       {
         method: 'POST',
         body: JSON.stringify({
-          image_data: imageData,
+          image_data: extracted.dataUrl || imageData,
           embedding: extracted.embedding,
           quality_score: extracted.qualityScore ?? 10,
           width: extracted.width ?? 0,
           height: extracted.height ?? 0,
           capture_method: captureMethod,
-          is_primary: true,
+          is_primary: options?.isPrimary ?? true,
+          replace_existing: options?.replaceExisting ?? false,
         }),
       },
       'ADMIN',
@@ -1101,6 +1111,8 @@ class LiveSyncService {
   public async verifyIdentityAndVehicle(params: {
     face_image?: string;
     face_embedding?: number[];
+    liveness_verified?: boolean;
+    liveness_score?: number;
     vehicle_plate?: string;
     guard_id?: string;
     guard_name?: string;
@@ -1122,6 +1134,8 @@ class LiveSyncService {
         body: JSON.stringify({
           face_image: params.face_image,
           face_embedding: embedding,
+          liveness_verified: params.liveness_verified,
+          liveness_score: params.liveness_score,
           vehicle_number_raw: params.vehicle_plate,
           gate_id: params.gate_id || 'G-01',
           direction: params.direction || 'ENTRY',
