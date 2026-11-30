@@ -71,7 +71,10 @@ export default function PhotographLibraryPage() {
     if (!selectedPersonId || !photoPreview) return;
     setUploading(true);
     try {
-      const res = await liveSync.uploadPersonPhoto(selectedPersonId, photoPreview, 'UPLOAD');
+      const res = await liveSync.uploadPersonPhoto(selectedPersonId, photoPreview, 'UPLOAD', {
+        isPrimary: true,
+        replaceExisting: true,
+      });
       if (res.ok) {
         setToast('Photograph uploaded and biometric template updated.');
         setModalOpen(false);

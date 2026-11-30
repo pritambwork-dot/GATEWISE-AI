@@ -326,18 +326,24 @@ export default function PeopleDatabasePage() {
           registration_notes: registrationNotes.trim() || undefined,
         });
         const newPhotos = photos.filter((ph) => ph.url.startsWith('data:image/'));
-        for (const ph of newPhotos) {
+        const keptExistingServerPhoto = photos.some((ph) => !ph.url.startsWith('data:image/'));
+        for (let idx = 0; idx < newPhotos.length; idx++) {
+          const ph = newPhotos[idx];
           const upRes = await liveSync.uploadPersonPhoto(
             editingPerson.id,
             ph.url,
             ph.capture_method || 'UPLOAD',
-            { isPrimary: Boolean(ph.is_primary) },
+            {
+              isPrimary: Boolean(ph.is_primary) || (!keptExistingServerPhoto && idx === 0),
+              replaceExisting: !keptExistingServerPhoto && idx === 0,
+            },
           );
           if (!upRes.ok) {
             throw new Error(upRes.error || 'Failed to enroll new facial photograph.');
           }
         }
       } else {
+        const primaryPhotoUrl = photos.find((ph) => ph.is_primary)?.url || photos[0]?.url;
         const created = await liveSync.addPerson({
           person_code: personCode,
           full_name: fullName.trim(),
@@ -349,7 +355,7 @@ export default function PeopleDatabasePage() {
           id_document_type: idDocType,
           id_document_number: idDocNumber.trim() || undefined,
           photos,
-          photo_url: photos.find((ph) => ph.is_primary)?.url || photos[0]?.url,
+          photo_url: primaryPhotoUrl,
           associated_vehicles: cleanVehicles,
           account_status: accessStatus,
           creation_source: 'ADMIN_CREATED',
@@ -361,6 +367,17 @@ export default function PeopleDatabasePage() {
           access_restrictions: accessRestrictions.trim() || undefined,
           registration_notes: registrationNotes.trim() || undefined,
         });
+        const extraPhotos = photos.filter(
+          (ph) => ph.url.startsWith('data:image/') && ph.url !== primaryPhotoUrl,
+        );
+        for (const ph of extraPhotos) {
+          await liveSync.uploadPersonPhoto(
+            created.id,
+            ph.url,
+            ph.capture_method || 'UPLOAD',
+            { isPrimary: false, replaceExisting: false },
+          );
+        }
         if (created.enrollment_status === 'FAILED') {
           setFormError(`Person saved, but biometric enrollment FAILED: ${created.enrollment_error}`);
           setPersons(liveSync.getPersons());

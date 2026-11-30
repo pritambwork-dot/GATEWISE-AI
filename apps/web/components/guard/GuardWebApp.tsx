@@ -617,8 +617,15 @@ export const GuardWebApp: React.FC<GuardWebAppProps> = ({ embedded = false, onEv
     };
   };
 
+  const resetCapturedFace = () => {
+    setCapturedFacePreview(null);
+    setCapturedFaceEmbedding(undefined);
+    setCapturedFaceQuality(null);
+  };
+
   const startFaceScan = () => {
     setCameraError(null);
+    resetCapturedFace();
     if (!embedded) {
       preloadFaceVisionModels().catch(() => {});
     }
@@ -760,6 +767,7 @@ export const GuardWebApp: React.FC<GuardWebAppProps> = ({ embedded = false, onEv
       );
       setVerificationStage('idle');
       setCurrentResult(null);
+      resetCapturedFace();
     } catch (err: any) {
       setLiveSyncToast(err?.message || 'Failed recording gate event.');
     }
@@ -2292,7 +2300,11 @@ export const GuardWebApp: React.FC<GuardWebAppProps> = ({ embedded = false, onEv
                   </button>
                   <button
                     type="button"
-                    onClick={() => setVerificationStage('idle')}
+                    onClick={() => {
+                      setVerificationStage('idle');
+                      setCurrentResult(null);
+                      resetCapturedFace();
+                    }}
                     className="w-full py-2.5 rounded-full text-xs text-white/60 hover:text-white cursor-pointer"
                   >
                     {lang === 'en' ? 'Cancel' : 'रद्द करें'}
@@ -2333,7 +2345,11 @@ export const GuardWebApp: React.FC<GuardWebAppProps> = ({ embedded = false, onEv
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
-                    onClick={() => setVerificationStage('idle')}
+                    onClick={() => {
+                      setVerificationStage('idle');
+                      setCurrentResult(null);
+                      resetCapturedFace();
+                    }}
                     className="py-3 rounded-full bg-[#FFB547] text-black font-extrabold text-xs flex items-center justify-center gap-1 cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
