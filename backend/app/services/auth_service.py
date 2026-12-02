@@ -11,12 +11,20 @@ from ..core.config import settings
 
 def authenticate_user(db: Session, employee_id: str, password: str) -> Optional[User]:
     """
-    Authenticates user using Employee ID or Email against Argon2id hash.
-    Checks that the user account is ACTIVE.
+    Authenticates user using Employee ID, Username, or Email against Argon2id hash.
+    Case-insensitive identifier matching. Checks that user account is ACTIVE.
     """
-    user = db.query(User).filter(User.employee_id == employee_id).first()
-    if not user:
-        user = db.query(User).filter(User.email == employee_id).first()
+    clean_id = (employee_id or "").strip()
+    user = (
+        db.query(User)
+        .filter(
+            (User.employee_id == clean_id) |
+            (User.employee_id.ilike(clean_id)) |
+            (User.email == clean_id) |
+            (User.email.ilike(clean_id))
+        )
+        .first()
+    )
     if not user:
         return None
     if user.account_status != "ACTIVE":
@@ -28,11 +36,12 @@ def authenticate_user(db: Session, employee_id: str, password: str) -> Optional[
 def create_user_session(
     db: Session,
     user: User,
-    device_info: Optional[str] = None
+    device_info: Optional[str] = None,
+    ip_address: Optional[str] = None
 ) -> Tuple[str, str]:
     """
     Issues a short-lived access token and a rotating hashed refresh token.
-    Persists session in database.
+    Persists session in database and records login in AuditLog for Super Admin & Admin ledger.
     """
     access_token = create_access_token(
         subject=user.id,
@@ -47,11 +56,17 @@ def create_user_session(
     session_rec = UserSession(
         user_id=user.id,
         refresh_token_hash=token_hash,
-        device_info=device_info or "Android Terminal Post 02",
+        device_info=device_info or "Web Portal",
         expires_at=expires_at,
         is_revoked=False
     )
     db.add(session_rec)
+
+    user_type = (
+        "Super Admin" if user.role == "SUPER_ADMIN"
+        else ("Admin" if user.role == "ADMIN"
+        else "Guard")
+    )
 
     audit = AuditLog(
         action="AUTH_LOGIN_SUCCESS",
@@ -60,7 +75,16 @@ def create_user_session(
         resource_type="SESSION",
         resource_id=session_rec.id,
         result="SUCCESS",
-        details={"employee_id": user.employee_id, "role": user.role}
+        ip_address=ip_address or "127.0.0.1",
+        timestamp=datetime.now(timezone.utc),
+        details={
+            "employee_id": user.employee_id,
+            "full_name": user.full_name,
+            "role": user.role,
+            "user_type": user_type,
+            "device_info": device_info or "Web Portal",
+            "login_time": datetime.now(timezone.utc).isoformat()
+        }
     )
     db.add(audit)
     db.commit()

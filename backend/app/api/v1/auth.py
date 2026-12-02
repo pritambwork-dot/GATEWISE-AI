@@ -1,8 +1,9 @@
-from fastapi import APIRouter, Depends, HTTPException, status, Header
+from datetime import datetime, timezone
+from fastapi import APIRouter, Depends, HTTPException, status, Header, Request
 from sqlalchemy.orm import Session
 from typing import Optional
 from ...core.database import get_db
-from ...models.entities import User
+from ...models.entities import User, AuditLog
 from ...schemas.auth import (
     LoginRequest, TokenResponse, UserProfileSchema,
     RefreshTokenRequest, RevokeSessionRequest
@@ -16,15 +17,47 @@ from ...security.permissions import get_current_user
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
 @router.post("/login", response_model=TokenResponse)
-def login(payload: LoginRequest, db: Session = Depends(get_db)):
+def login(payload: LoginRequest, request: Request, db: Session = Depends(get_db)):
+    client_ip = request.client.host if request.client else "127.0.0.1"
+    forwarded = request.headers.get("x-forwarded-for")
+    if forwarded:
+        client_ip = forwarded.split(",")[0].strip()
+
+    raw_ua = request.headers.get("user-agent", "Web Browser")
+    if "Android" in raw_ua or "Mobile" in raw_ua:
+        device_label = "GATEWISE Guard Mobile"
+    elif "Chrome" in raw_ua or "Safari" in raw_ua or "Firefox" in raw_ua or "Edge" in raw_ua:
+        device_label = "GATEWISE Admin Desktop"
+    else:
+        device_label = raw_ua[:50]
+
     user = authenticate_user(db, payload.employee_id, payload.password)
     if not user:
+        fail_audit = AuditLog(
+            action="AUTH_LOGIN_FAILED",
+            actor_id=None,
+            actor_email=payload.employee_id,
+            resource_type="SESSION",
+            result="FAILURE",
+            ip_address=client_ip,
+            timestamp=datetime.now(timezone.utc),
+            details={
+                "employee_id": payload.employee_id,
+                "attempted_id": payload.employee_id,
+                "user_type": "Unknown",
+                "device_info": device_label,
+                "reason": "Invalid credentials",
+                "login_time": datetime.now(timezone.utc).isoformat()
+            }
+        )
+        db.add(fail_audit)
+        db.commit()
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid Employee ID or security credentials."
         )
-    
-    access_token, refresh_token = create_user_session(db, user)
+
+    access_token, refresh_token = create_user_session(db, user, device_info=device_label, ip_address=client_ip)
     profile = build_user_profile(db, user)
     return TokenResponse(
         access_token=access_token,
